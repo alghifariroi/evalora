@@ -128,9 +128,35 @@ tbody tr:hover td{background:#FAFCFB}
 .print-text{display:none}
 .kom-box{width:100%;min-height:150px;padding:12px 14px;border:1px solid var(--garis-2);border-radius:10px;line-height:1.6}
 .kom-box:focus,#ff-catatan:focus{outline:none;border-color:var(--hijau);box-shadow:0 0 0 3px rgba(28,138,87,.15)}
+.fs-print{display:none}
+#ff-table .desc{color:var(--teks-3);font-size:12px;margin-top:2px}
 @media print{
-  .fs{width:30px;height:28px;font-size:13px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .fs:not(.on){opacity:.35}
+  @page{size:A4;margin:14mm 12mm}
+  #ff-wrap .table-box{overflow:visible;border:1px solid #ccc;border-radius:0}
+  #ff-table{font-size:11px}
+  #ff-table th,#ff-table td{padding:5px 7px}
+  #ff-table th{font-size:9.5px}
+  #ff-table tr{break-inside:avoid}
+  #ff-table .desc,#ff-table .tag,#ff-table .col-x{display:none}
+  #ff-table .sb{gap:2px;font-size:10px}
+  #ff-table .sb span{min-width:0;padding:1px 4px}
+  .fs-wrap{display:none}
+  .fs-print{display:inline-block;font-weight:800;font-size:11px;padding:2px 8px;border-radius:6px;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .fp1{background:#FDE8E7;color:#A32117}.fp2{background:#FDEEDC;color:#9A4A07}.fp3{background:#E3ECFC;color:#1C48A6}.fp4{background:#DDF1E6;color:#0C5A39}
+  #ff-wrap .info-grid{grid-template-columns:repeat(4,1fr);margin-bottom:8px}
+  #ff-wrap .info-grid div strong{font-size:13px}
+  #ff-wrap .panel{padding:0;margin-bottom:10px!important}
+  #ff-wrap .panel h2{font-size:13px;margin-bottom:6px}
+  #ff-wrap .print-text{font-size:11.5px}
+  #ff-wrap .feed-item{padding:4px 0;font-size:11px}
+  .ttd{break-inside:avoid;margin-top:14px!important}
+  #ff-wrap .info-grid + .alert + p,#ff-wrap .info-grid + p{font-size:9.5px!important;margin-top:4px!important}
+  #ff-table th,#ff-table td{padding:4px 7px}
+  #ff-wrap .feed-item{padding:2px 0;border:0}
+  #ff-wrap .feed-time{display:inline;margin-left:6px;font-size:10px}
+  #ff-wrap .feed-time::before{content:"· "}
+  #ff-wrap .feed-kom{display:inline}
+  #ff-wrap .print-head{margin-bottom:10px}
   .sb span,.tag,.kat-row td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .ttd{display:flex;justify-content:flex-end;margin-top:40px}
   textarea.has-print{display:none}
@@ -779,7 +805,7 @@ async function viewFinalForm(id) {
   f.items.forEach((it) => { const k = it.kategori || ''; if (!gmap[k]) { gmap[k] = []; groups.push(k); } gmap[k].push(it); });
   const terbelah = f.items.filter((i) => i.terbelah).length;
   const ts = f.tersimpan;
-  $('content').innerHTML = `
+  $('content').innerHTML = `<div id="ff-wrap">
     <div class="print-head">
       <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #0F3D2B;padding-bottom:8px">
         <div><div style="font-size:20px;font-weight:800">${esc(app.nama_aplikasi)}</div><div>${esc(app.subjudul)}</div></div>
@@ -807,16 +833,16 @@ async function viewFinalForm(id) {
       ${terbelah ? `<div class="alert no-print" style="background:#FFF6E5;color:#7A4A06;border:1px solid #F3D9A8;margin:0">${terbelah} aspek bertanda <strong>Terbelah</strong>: penilai tidak sepakat. Periksa sebarannya sebelum menyimpan.</div>` : ''}
       <p style="margin:12px 0 0;color:var(--teks-3);font-size:13px">Sebaran = berapa kali nilai 1, 2, 3, 4 diberikan. Kesimpulan otomatis = rata-rata dikonversi tabel predikat (3,50–4,00 → 4 · 2,50–3,49 → 3 · 1,75–2,49 → 2 · 1,00–1,74 → 1).</p>
     </div>
-    <div class="table-box" style="margin-bottom:16px"><table>
-      <thead><tr><th>Kode</th><th>Aspek</th><th>Sebaran 1 · 2 · 3 · 4</th><th class="num">Rata-rata</th><th class="num">Median</th><th class="num">Otomatis</th><th>Nilai final</th></tr></thead>
+    <div class="table-box" style="margin-bottom:16px"><table id="ff-table">
+      <thead><tr><th>Kode</th><th>Aspek</th><th>Sebaran nilai 1 · 2 · 3 · 4</th><th class="num">Rata-rata</th><th class="num col-x">Median</th><th class="num col-x">Otomatis</th><th>Nilai final</th></tr></thead>
       <tbody id="ff-body">${groups.map((g) => (g ? `<tr class="kat-row"><td colspan="7">Kategori ${esc(g)}</td></tr>` : '') + gmap[g].map((it) => `
         <tr>
           <td><strong>${esc(it.id)}</strong></td>
-          <td><strong>${esc(it.nama)}</strong>${it.terbelah ? '<span class="tag tag-split">Terbelah</span>' : ''}<span class="tag tag-edit hidden" id="ed-${esc(it.id)}">Dikoreksi</span>${it.deskripsi ? `<div style="color:var(--teks-3);font-size:12px;margin-top:2px">${esc(it.deskripsi)}</div>` : ''}</td>
+          <td><strong>${esc(it.nama)}</strong>${it.terbelah ? '<span class="tag tag-split">Terbelah</span>' : ''}<span class="tag tag-edit hidden" id="ed-${esc(it.id)}">Dikoreksi</span>${it.deskripsi ? `<div class="desc">${esc(it.deskripsi)}</div>` : ''}</td>
           <td><div class="sb">${it.sebaran.map((v, i) => `<span title="Nilai ${i + 1} (${SKOR_KATA[i]}) diberikan ${v} kali">${i + 1}: <b>${v}</b></span>`).join('')}</div></td>
-          <td class="num">${fmt(it.rata)}</td><td class="num">${it.median === null ? '-' : String(it.median).replace('.', ',')}</td>
-          <td class="num">${it.otomatis || '-'}</td>
-          <td><div class="fs-wrap" role="radiogroup" aria-label="Nilai final ${esc(it.id)}">${[1, 2, 3, 4].map((n) => `<button type="button" class="fs v${n}" role="radio" data-a="${esc(it.id)}" data-n="${n}" title="${n} ${SKOR_KATA[n - 1]}">${n}</button>`).join('')}</div></td>
+          <td class="num">${fmt(it.rata)}</td><td class="num col-x">${it.median === null ? '-' : String(it.median).replace('.', ',')}</td>
+          <td class="num col-x">${it.otomatis || '-'}</td>
+          <td><span class="fs-print" id="fp-${esc(it.id)}"></span><div class="fs-wrap" role="radiogroup" aria-label="Nilai final ${esc(it.id)}">${[1, 2, 3, 4].map((n) => `<button type="button" class="fs v${n}" role="radio" data-a="${esc(it.id)}" data-n="${n}" title="${n} ${SKOR_KATA[n - 1]}">${n}</button>`).join('')}</div></td>
         </tr>`).join('')).join('')}</tbody>
     </table></div>
     <div class="panel" style="margin-bottom:16px">
@@ -834,12 +860,16 @@ async function viewFinalForm(id) {
         ${f.komentar.length ? f.komentar.map((k) => `<div class="feed-item"><div class="feed-kom" style="margin:0">“${esc(k.teks)}”</div><div class="feed-time">${esc(k.tanggal)}</div></div>`).join('') : '<div class="empty" style="padding:12px">Tidak ada komentar.</div>'}
       </div>
     </div>
-    <div class="ttd"><div style="text-align:center;min-width:260px">${esc((app.lokasi ? app.lokasi.replace(/^Padukuhan\s+/i, '') + ', ' : '') + f.dicetak)}<br>${esc(app.jabatan_pengesah || 'Disahkan oleh')}${app.lokasi ? ' ' + esc(app.lokasi.replace(/^Padukuhan\s+/i, '')) : ''},<br><br><br><br><strong style="text-decoration:underline">${esc(app.nama_pengesah || (ts ? ts.oleh : (USER ? USER.nama : '')))}</strong></div></div>`;
+    <div class="ttd"><div style="text-align:center;min-width:260px">${esc((app.lokasi ? app.lokasi.replace(/^Padukuhan\s+/i, '') + ', ' : '') + f.dicetak)}<br>${esc(app.jabatan_pengesah || 'Disahkan oleh')}${app.lokasi ? ' ' + esc(app.lokasi.replace(/^Padukuhan\s+/i, '')) : ''},<br><br><br><br><strong style="text-decoration:underline">${esc(app.nama_pengesah || (ts ? ts.oleh : (USER ? USER.nama : '')))}</strong></div></div></div>`;
   const refresh = () => {
     document.querySelectorAll('#ff-body .fs').forEach((b) => {
       const on = FINAL.nilai[b.getAttribute('data-a')] === Number(b.getAttribute('data-n'));
       b.classList.toggle('on', on);
       b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    f.items.forEach((it) => {
+      const el = $('fp-' + it.id), v = FINAL.nilai[it.id];
+      if (el) { el.textContent = v ? v + ' · ' + SKOR_KATA[v - 1] : '-'; el.className = 'fs-print' + (v ? ' fp' + v : ''); }
     });
     f.items.forEach((it) => { const t = $('ed-' + it.id); if (t) t.classList.toggle('hidden', !(it.otomatis && FINAL.nilai[it.id] !== it.otomatis)); });
     const vals = f.items.map((it) => FINAL.nilai[it.id]).filter(Boolean);
