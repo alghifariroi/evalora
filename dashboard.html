@@ -102,6 +102,12 @@ tbody tr:hover td{background:#FAFCFB}
 .bars .bl{display:flex;justify-content:space-between;margin-bottom:5px;font-size:13px}
 .bars .bt{height:10px;background:#EEF2EF;border-radius:99px;overflow:hidden}
 .bars .bf{height:10px;background:var(--hijau);border-radius:99px}
+.stack{display:flex;height:12px;border-radius:99px;overflow:hidden;background:#EEF2EF;min-width:140px}
+.stack span{display:block;height:100%}
+.n1{background:#C8352A}.n2{background:#C46A12}.n3{background:#2F62D0}.n4{background:#1C8A57}
+.cnt{font-weight:700}.cnt small{display:block;font-weight:500;color:var(--teks-3);font-size:11px}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--teks-2)}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 
 /* modal & toast */
 .modal-bg{position:fixed;inset:0;background:rgba(10,30,22,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
@@ -581,7 +587,40 @@ async function viewRekap(bulan) {
       <div class="panel"><h2>Rata-rata per aspek</h2><div class="bars">
         ${aspekAktif.map((a) => `<div class="b"><div class="bl"><span>${esc(a.id)} · ${esc(a.nama)}</span><strong>${fmt(a.rata)}</strong></div><div class="bt"><div class="bf" style="width:${a.rata ? (a.rata / 4 * 100).toFixed(1) : 0}%"></div></div></div>`).join('') || '<div class="empty">Belum ada aspek.</div>'}
       </div></div>
+    </div>
+    <div class="panel" id="p-sebaran" style="margin-top:20px">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
+        <h2 style="margin:0">Sebaran nilai per aspek</h2>
+        <div class="toolbar no-print">
+          <select id="f-mhs" aria-label="Pilih mahasiswa"><option value="__semua">Semua mahasiswa</option>${d.rows.map((r) => `<option value="${esc(r.id)}">${esc(r.nama)}</option>`).join('')}</select>
+          <button class="btn" id="btn-csv-sebaran">Export sebaran (CSV)</button>
+        </div>
+      </div>
+      <p style="margin:0 0 12px;color:var(--teks-2)" id="sebaran-info"></p>
+      <div class="table-box"><table id="t-sebaran"></table></div>
+      <div class="leg" style="margin-top:10px"><span><i class="n1"></i>1 Kurang</span><span><i class="n2"></i>2 Cukup</span><span><i class="n3"></i>3 Baik</span><span><i class="n4"></i>4 Sangat Baik</span><span>Angka = berapa kali nilai itu diberikan; persen = bagian dari total penilaian aspek tersebut.</span></div>
     </div>`;
+  const renderSebaran = () => {
+    const pilih = $('f-mhs').value;
+    const r = d.rows.find((x) => x.id === pilih);
+    const getN = (a) => (r ? (r.sebaran || {})[a.id] : a.sebaran) || [0, 0, 0, 0];
+    const getAvg = (a) => (r ? r.aspek[a.id] : a.rata);
+    $('sebaran-info').innerHTML = r
+      ? `<strong>${esc(r.nama)}</strong> · ${r.jumlah} penilaian · rata-rata ${fmt(r.rata)} ${predChip(r.predikat)}`
+      : `<strong>Semua mahasiswa</strong> · ${d.totalPenilaian} penilaian`;
+    const cell = (n, tot) => `<td class="num cnt">${n}<small>${tot ? Math.round(n / tot * 100) : 0}%</small></td>`;
+    const tot4 = [0, 0, 0, 0];
+    $('t-sebaran').innerHTML = `
+      <thead><tr><th>Kode</th><th>Aspek</th><th class="num">1 Kurang</th><th class="num">2 Cukup</th><th class="num">3 Baik</th><th class="num">4 Sangat Baik</th><th class="num">Total</th><th class="num">Rata-rata</th><th>Komposisi</th></tr></thead>
+      <tbody>${aspekAktif.map((a) => {
+        const n = getN(a);
+        const tot = n[0] + n[1] + n[2] + n[3];
+        n.forEach((v, i) => { tot4[i] += v; });
+        return `<tr><td><strong>${esc(a.id)}</strong></td><td>${esc(a.nama)}</td>${n.map((v) => cell(v, tot)).join('')}<td class="num"><strong>${tot}</strong></td><td class="num"><strong>${fmt(getAvg(a))}</strong></td>
+          <td><div class="stack" role="img" aria-label="Nilai 1: ${n[0]}, nilai 2: ${n[1]}, nilai 3: ${n[2]}, nilai 4: ${n[3]}">${tot ? n.map((v, i) => v ? `<span class="n${i + 1}" style="width:${(v / tot * 100).toFixed(1)}%"></span>` : '').join('') : ''}</div></td></tr>`;
+      }).join('') || '<tr><td colspan="9" class="empty">Belum ada aspek.</td></tr>'}</tbody>
+      <tfoot><tr style="background:#F6F9F7">${(() => { const t = tot4.reduce((x, y) => x + y, 0); return `<td colspan="2"><strong>Jumlah</strong></td>${tot4.map((v) => cell(v, t)).join('')}<td class="num"><strong>${t}</strong></td><td class="num"><strong>${fmt(r ? r.rata : d.rataKeseluruhan)}</strong></td><td></td>`; })()}</tr></tfoot>`;
+  };
   const renderTable = () => {
     const det = $('f-detail').checked;
     $('t-rekap').innerHTML = `
@@ -598,6 +637,9 @@ async function viewRekap(bulan) {
   $('f-bulan').onchange = () => { destroyCharts(); $('content').innerHTML = '<div class="loading">Memuat data...</div>'; viewRekap($('f-bulan').value).catch((e) => toast(e.message, true)); };
   $('btn-pdf').onclick = () => window.print();
   $('btn-csv').onclick = () => exportCsv(d, aspekAktif, bulan);
+  renderSebaran();
+  $('f-mhs').onchange = renderSebaran;
+  $('btn-csv-sebaran').onclick = () => exportSebaranCsv(d, aspekAktif, bulan);
   if (window.Chart) {
     const dataRows = d.rows.filter((r) => r.rata !== null);
     CHARTS.push(new Chart($('c-rekap'), {
@@ -606,6 +648,27 @@ async function viewRekap(bulan) {
       options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 4, ticks: { stepSize: 1 } }, x: { ticks: { autoSkip: false, maxRotation: 45 } } } }
     }));
   }
+}
+function downloadCsv(lines, filename) {
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+/** Satu baris per mahasiswa per aspek: berapa kali mendapat nilai 1, 2, 3, 4 */
+function exportSebaranCsv(d, aspek, bulan) {
+  const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const num = (v) => (v === null || v === undefined) ? '' : String(v).replace('.', ',');
+  const lines = [['Nama Mahasiswa', 'Kode Aspek', 'Nama Aspek', 'Jumlah Nilai 1 (Kurang)', 'Jumlah Nilai 2 (Cukup)', 'Jumlah Nilai 3 (Baik)', 'Jumlah Nilai 4 (Sangat Baik)', 'Total', 'Rata-rata'].map(q).join(';')];
+  d.rows.forEach((r) => {
+    aspek.forEach((a) => {
+      const n = (r.sebaran || {})[a.id] || [0, 0, 0, 0];
+      lines.push([r.nama, a.id, a.nama, n[0], n[1], n[2], n[3], n[0] + n[1] + n[2] + n[3], num(r.aspek[a.id])].map(q).join(';'));
+    });
+  });
+  downloadCsv(lines, 'sebaran-nilai-' + bulan + '.csv');
 }
 function exportCsv(d, aspek, bulan) {
   const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
