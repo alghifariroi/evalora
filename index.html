@@ -38,7 +38,15 @@ button,input,textarea{font-family:inherit}
 .hero p{margin:0 0 22px;font-size:18px;line-height:1.55;color:var(--teks-2)}
 .badge-anon{display:inline-flex;align-items:center;gap:10px;padding:12px 18px;border-radius:999px;background:var(--hijau-muda);font-size:15px;font-weight:700;color:#0C5A39}
 .periode{display:inline-block;margin-bottom:14px;font-size:13px;font-weight:700;color:var(--hijau-tua);background:var(--hijau-pucat);border:1px solid #CDE7D8;padding:6px 12px;border-radius:999px}
-.ilustrasi{flex:none}
+.ilus{flex:none;display:flex;align-items:center;justify-content:center}
+@media (max-width:900px){
+  .hero .blob1,.hero .blob2{display:none}
+  .hero .wrap{padding-bottom:56px}
+  .hero-body{flex-direction:column;align-items:stretch;gap:18px;margin-top:20px}
+  .hero-text{max-width:none;flex:none}
+  .ilus{order:-1;align-self:center;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,var(--hijau) 0 57%,var(--hijau-muda) 57.5% 100%)}
+  .ilus svg{width:175px;height:175px}
+}
 
 /* kartu daftar mahasiswa */
 .card{background:#fff;border:1px solid var(--garis);border-radius:18px;padding:28px;box-shadow:0 10px 30px rgba(15,61,43,.08)}
@@ -48,7 +56,8 @@ button,input,textarea{font-family:inherit}
 .muted{color:var(--teks-3);font-size:14px}
 .search{display:flex;align-items:center;gap:12px;height:52px;padding:0 16px;border:1px solid var(--garis-2);border-radius:12px;margin-bottom:16px}
 .search:focus-within{border-color:var(--hijau);box-shadow:0 0 0 3px rgba(28,138,87,.15)}
-.search input{flex:1;border:0;outline:none;font-size:16px;background:transparent;color:var(--teks)}
+.search svg{flex:none}
+.search input{flex:1;min-width:0;border:0;outline:none;font-size:16px;background:transparent;color:var(--teks)}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
 .person{display:flex;align-items:center;gap:14px;min-height:62px;padding:8px 16px;border:1px solid var(--garis);border-radius:12px;background:#fff;color:var(--teks);text-align:left;cursor:pointer;width:100%;font-size:16px}
 .person:hover{border-color:var(--hijau);background:var(--hijau-pucat)}
@@ -112,7 +121,11 @@ footer{text-align:center;font-size:13px;color:var(--teks-3);padding:24px 20px 32
 .skel{height:62px;border-radius:12px;background:linear-gradient(90deg,#EEF2EF 25%,#F6F8F7 50%,#EEF2EF 75%);background-size:200% 100%;animation:sh 1.2s infinite}
 @keyframes sh{to{background-position:-200% 0}}
 @media (max-width:640px){
-  .hero .blob1,.hero .blob2,.ilustrasi{display:none}
+  .topbar .pill{display:none}
+  .ilus{width:170px;height:170px}
+  .ilus svg{width:128px;height:128px}
+  .hero-text{text-align:center}
+  .hero p{font-size:16px}
   .card{padding:20px}
   .btn-skor{width:calc(25% - 6px);min-width:68px}
   .skor{width:100%}
@@ -145,7 +158,7 @@ footer{text-align:center;font-size:13px;color:var(--teks-3);padding:24px 20px 32
             Penilaian bersifat anonim, tanpa login
           </div>
         </div>
-        <svg class="ilustrasi" width="280" height="280" viewBox="0 0 300 300" aria-hidden="true">
+        <div class="ilus" aria-hidden="true"><svg width="280" height="280" viewBox="0 0 300 300" aria-hidden="true">
           <rect x="70" y="40" width="170" height="225" rx="20" fill="#0F3D2B"/>
           <rect x="86" y="58" width="138" height="192" rx="10" fill="#fff"/>
           <rect x="125" y="28" width="60" height="30" rx="10" fill="#5E7A6E"/>
@@ -153,7 +166,7 @@ footer{text-align:center;font-size:13px;color:var(--teks-3);padding:24px 20px 32
           <path d="M102 100l10 10 18-20M102 150l10 10 18-20M102 200l10 10 18-20" fill="none" stroke="#1C8A57" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
           <rect x="142" y="98" width="68" height="8" rx="4" fill="#C9D6D0"/><rect x="142" y="148" width="60" height="8" rx="4" fill="#C9D6D0"/><rect x="142" y="198" width="52" height="8" rx="4" fill="#C9D6D0"/>
           <path d="M238 196l11 22 24 4-17 17 4 24-22-11-22 11 4-24-17-17 24-4z" fill="#F6C344" stroke="#E0A419" stroke-width="3" stroke-linejoin="round"/>
-        </svg>
+        </svg></div>
       </div>
     </div>
   </section>
