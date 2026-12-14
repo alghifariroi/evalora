@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>NILAIKU · Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --hijau:#1C8A57;--hijau-tua:#137A4E;--hijau-gelap:#0E4532;--hijau-sidebar:#0F3D2B;--hijau-muda:#DDF1E6;--hijau-pucat:#EEF7F2;
+  --teks:#15231D;--teks-2:#3E4F47;--teks-3:#55665E;--garis:#E1EAE5;--garis-2:#C9D6D0;--latar:#F3F7F5;--merah:#C8352A;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--teks);background:var(--latar);-webkit-font-smoothing:antialiased;font-size:14px}
+button,input,select,textarea{font-family:inherit;font-size:14px}
+a{color:var(--hijau-tua)}
+.hidden{display:none!important}
+
+/* login */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(160deg,#fff 0%,#E7F4EE 100%)}
+.login{width:100%;max-width:400px;background:#fff;border:1px solid var(--garis);border-radius:18px;padding:32px;box-shadow:0 20px 50px rgba(15,61,43,.10)}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--hijau);display:flex;align-items:center;justify-content:center;flex:none}
+.brand-name{font-size:20px;font-weight:800;color:var(--hijau-tua);letter-spacing:.02em}
+.brand-sub{font-size:12px;color:var(--teks-3)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-weight:700;font-size:13px}
+.field input,.field select,.field textarea{height:44px;padding:0 12px;border:1px solid var(--garis-2);border-radius:10px;background:#fff;color:var(--teks)}
+.field textarea{height:auto;min-height:80px;padding:10px 12px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--hijau);box-shadow:0 0 0 3px rgba(28,138,87,.15)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--garis-2);background:#fff;color:var(--teks);font-weight:700;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--latar)}
+.btn-primary{background:var(--hijau);border-color:var(--hijau);color:#fff}
+.btn-primary:hover{background:var(--hijau-tua)}
+.btn-danger{color:var(--merah);border-color:#F4C4BF}
+.btn-danger:hover{background:#FDE8E7}
+.btn-sm{min-height:32px;padding:0 10px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.alert{padding:12px 14px;border-radius:10px;font-size:14px;margin-bottom:14px}
+.alert.err{background:#FDE8E7;color:#8A1C13;border:1px solid #F4C4BF}
+
+/* shell */
+.shell{display:flex;min-height:100vh}
+.sidebar{width:240px;flex:none;background:var(--hijau-sidebar);color:#fff;display:flex;flex-direction:column;padding:20px 14px;position:sticky;top:0;height:100vh}
+.sidebar .brand-name{color:#fff}
+.sidebar .brand-sub{color:#B7D3C5}
+.nav{display:flex;flex-direction:column;gap:4px;margin-top:28px;flex:1}
+.nav button{display:flex;align-items:center;gap:12px;width:100%;min-height:42px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#DCEBE3;font-weight:600;text-align:left;cursor:pointer}
+.nav button:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav button.active{background:var(--hijau);color:#fff}
+.nav svg{flex:none}
+.sidebar .user{border-top:1px solid rgba(255,255,255,.12);padding-top:14px;font-size:13px;color:#B7D3C5}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{display:none;align-items:center;justify-content:space-between;padding:12px 16px;background:#fff;border-bottom:1px solid var(--garis);position:sticky;top:0;z-index:20}
+.content{padding:28px;max-width:1240px;width:100%;margin:0 auto}
+.page-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:22px}
+.page-head h1{margin:0;font-size:28px;letter-spacing:-.02em}
+.page-head p{margin:4px 0 0;color:var(--teks-3)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toolbar select,.toolbar input{height:40px;padding:0 12px;border:1px solid var(--garis-2);border-radius:10px;background:#fff}
+
+/* kartu */
+.grid-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:20px}
+.kpi{background:#fff;border:1px solid var(--garis);border-radius:14px;padding:18px 20px;display:flex;gap:14px;align-items:center}
+.kpi .ic{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.kpi .v{font-size:28px;font-weight:800;line-height:1.1}
+.kpi .l{font-size:13px;color:var(--teks-3);font-weight:600}
+.panel{background:#fff;border:1px solid var(--garis);border-radius:14px;padding:20px}
+.panel h2{margin:0 0 14px;font-size:16px}
+.row2{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:20px}
+.row2>*{flex:1 1 380px;min-width:0}
+.quick a,.quick button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 4px;border:0;border-bottom:1px solid var(--garis);background:none;color:var(--teks);font-weight:600;cursor:pointer;text-decoration:none}
+.quick button:last-child{border-bottom:0}
+.quick button:hover{color:var(--hijau-tua)}
+.feed-item{padding:12px 0;border-bottom:1px solid var(--garis)}
+.feed-item:last-child{border-bottom:0}
+.feed-top{display:flex;justify-content:space-between;gap:8px}
+.feed-kom{color:var(--teks-2);margin-top:4px}
+.feed-time{font-size:12px;color:var(--teks-3);margin-top:4px}
+
+/* tabel */
+.table-box{overflow-x:auto;border:1px solid var(--garis);border-radius:12px;background:#fff}
+table{width:100%;border-collapse:separate;border-spacing:0}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--garis);vertical-align:middle}
+th{background:#F6F9F7;font-size:12px;color:var(--teks-2);font-weight:700;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#FAFCFB}
+.num{text-align:center;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.p-sb{background:#DDF1E6;color:#0C5A39}.p-b{background:#E3ECFC;color:#1C48A6}.p-c{background:#FDEEDC;color:#9A4A07}.p-k{background:#FDE8E7;color:#A32117}.p-x{background:#EEF2EF;color:#55665E}
+.st-aktif{background:#DDF1E6;color:#0C5A39}.st-non{background:#EEF2EF;color:#55665E}.st-batal{background:#FDE8E7;color:#A32117}
+.rank{display:inline-flex;width:28px;height:28px;border-radius:50%;align-items:center;justify-content:center;font-weight:800;background:#EEF2EF}
+.rank.r1{background:#F6C344;color:#5A3D00}.rank.r2{background:#D9DEE3}.rank.r3{background:#E8C3A0}
+.aksi{display:flex;gap:6px;flex-wrap:wrap}
+.empty{padding:28px;text-align:center;color:var(--teks-3)}
+.bars .b{margin-bottom:12px}
+.bars .bl{display:flex;justify-content:space-between;margin-bottom:5px;font-size:13px}
+.bars .bt{height:10px;background:#EEF2EF;border-radius:99px;overflow:hidden}
+.bars .bf{height:10px;background:var(--hijau);border-radius:99px}
+
+/* modal & toast */
+.modal-bg{position:fixed;inset:0;background:rgba(10,30,22,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:520px;max-height:90vh;overflow:auto;padding:24px}
+.modal h3{margin:0 0 16px;font-size:18px}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--teks);color:#fff;padding:12px 16px;border-radius:10px;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:360px}
+.toast.err{background:#8A1C13}
+.loading{padding:40px;text-align:center;color:var(--teks-3)}
+.print-head{display:none}
+
+@media (max-width:900px){
+  .sidebar{position:fixed;left:0;top:0;z-index:40;transform:translateX(-100%);transition:transform .2s}
+  .sidebar.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.3)}
+  .topbar{display:flex}
+  .content{padding:18px}
+}
+@media print{
+  body{background:#fff;font-size:12px}
+  .sidebar,.topbar,.no-print,.toast{display:none!important}
+  .content{padding:0;max-width:none}
+  .panel,.table-box{border:0;padding:0}
+  .print-head{display:block;margin-bottom:16px}
+  .row2{display:block}
+  canvas{max-height:260px}
+  th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .chip{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== LOGIN ===================== -->
+<div id="login-view" class="login-wrap hidden">
+  <form class="login" id="login-form" autocomplete="on">
+    <div class="brand" style="margin-bottom:24px">
+      <div class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 13l2.5 2.5 5-5"/></svg></div>
+      <div><div class="brand-name">NILAIKU</div><div class="brand-sub">Admin Panel</div></div>
+    </div>
+    <h1 style="margin:0 0 4px;font-size:22px">Masuk Administrator</h1>
+    <p style="margin:0 0 20px;color:var(--teks-3)">Gunakan akun yang terdaftar di sheet Users.</p>
+    <div id="login-err" class="alert err hidden"></div>
+    <div class="field"><label for="u">Username</label><input id="u" name="username" autocomplete="username" required></div>
+    <div class="field"><label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required></div>
+    <button class="btn btn-primary" style="width:100%;min-height:46px" id="login-btn">Masuk</button>
+    <p style="margin:18px 0 0;text-align:center;font-size:13px"><a href="index.html">← Kembali ke halaman penilaian</a></p>
+  </form>
+</div>
+
+<!-- ===================== APP ===================== -->
+<div id="app-view" class="shell hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo" style="background:#fff"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1C8A57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 13l2.5 2.5 5-5"/></svg></div>
+      <div><div class="brand-name" id="side-app">NILAIKU</div><div class="brand-sub">Admin Panel</div></div>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-view="dashboard"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>Dashboard</button>
+      <button data-view="mahasiswa"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.6 3-6 7-6s7 2.4 7 6z"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 13.5c3 .2 5.5 2.3 5.5 5.5h-4.5"/></svg>Data Mahasiswa</button>
+      <button data-view="aspek"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3"/></svg>Aspek Penilaian</button>
+      <button data-view="penilaian"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 13l2.5 2.5 5-5"/></svg>Data Penilaian</button>
+      <button data-view="rekap"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="11" width="4" height="9" rx="1"/><rect x="10" y="5" width="4" height="15" rx="1"/><rect x="16" y="8" width="4" height="12" rx="1"/></svg>Hasil &amp; Rekapitulasi</button>
+      <button data-view="pengaturan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Pengaturan</button>
+      <button id="btn-logout" style="margin-top:auto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 12H3"/><path d="M8 7l-5 5 5 5"/><path d="M14 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5"/></svg>Logout</button>
+    </nav>
+    <div class="user" id="side-user"></div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <button class="btn btn-sm" id="btn-menu" aria-label="Buka menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <strong id="top-title">Dashboard</strong>
+      <span style="width:40px"></span>
+    </div>
+    <div class="content" id="content"><div class="loading">Memuat...</div></div>
+  </div>
+</div>
+
+<div id="modal-root"></div>
+
+<script>
+/* ============ KONFIGURASI ============ */
+// Ganti dengan URL Web App Google Apps Script (berakhiran /exec), sama dengan di index.html
+const API_URL = 'PASTE_URL_WEB_APP_DI_SINI';
+
+/* ============ UTIL ============ */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (n) => (n === null || n === undefined || n === '') ? '-' : Number(n).toFixed(2).replace('.', ',');
+const PRED_CLASS = { 'Sangat Baik': 'p-sb', 'Baik': 'p-b', 'Cukup': 'p-c', 'Kurang': 'p-k' };
+const predChip = (p) => `<span class="chip ${PRED_CLASS[p] || 'p-x'}">${esc(p || '-')}</span>`;
+let TOKEN = sessionStorage.getItem('nilaiku_token') || '';
+let USER = JSON.parse(sessionStorage.getItem('nilaiku_user') || 'null');
+let CURRENT = 'dashboard';
+let CHARTS = [];
+const CACHE = {};
+
+async function call(payload) {
+  if (API_URL.indexOf('PASTE_') === 0) throw new Error('API_URL belum diisi di dashboard.html.');
+  const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Terjadi kesalahan.');
+  return j.data;
+}
+async function api(action, data) {
+  try {
+    return await call({ action, token: TOKEN, data: data || {} });
+  } catch (e) {
+    if (e.message === 'UNAUTHORIZED') { logoutLocal(); throw new Error('Sesi berakhir. Silakan login kembali.'); }
+    throw e;
+  }
+}
+function toast(msg, isErr) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (isErr ? ' err' : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+function destroyCharts() { CHARTS.forEach((c) => c.destroy()); CHARTS = []; }
+
+/* ============ MODAL ============ */
+function openModal(title, bodyHtml, onSubmit, submitLabel) {
+  $('modal-root').innerHTML = `
+    <div class="modal-bg" id="mbg">
+      <form class="modal" id="mform" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+        <h3 id="mtitle">${esc(title)}</h3>
+        <div id="merr" class="alert err hidden"></div>
+        ${bodyHtml}
+        <div class="modal-foot">
+          <button type="button" class="btn" id="mcancel">${onSubmit ? 'Batal' : 'Tutup'}</button>
+          ${onSubmit ? `<button class="btn btn-primary" id="msubmit">${esc(submitLabel || 'Simpan')}</button>` : ''}
+        </div>
+      </form>
+    </div>`;
+  const close = () => { $('modal-root').innerHTML = ''; };
+  $('mcancel').onclick = close;
+  $('mbg').addEventListener('click', (e) => { if (e.target.id === 'mbg') close(); });
+  $('mform').onsubmit = async (e) => {
+    e.preventDefault();
+    if (!onSubmit) return close();
+    const btn = $('msubmit');
+    btn.disabled = true;
+    try {
+      await onSubmit(new FormData($('mform')));
+      close();
+    } catch (err) {
+      $('merr').textContent = err.message;
+      $('merr').classList.remove('hidden');
+      btn.disabled = false;
+    }
+  };
+  const first = $('mform').querySelector('input,select,textarea');
+  if (first) first.focus();
+}
+
+/* ============ AUTH ============ */
+function showLogin() { $('app-view').classList.add('hidden'); $('login-view').classList.remove('hidden'); $('u').focus(); }
+function logoutLocal() {
+  TOKEN = ''; USER = null;
+  sessionStorage.removeItem('nilaiku_token'); sessionStorage.removeItem('nilaiku_user');
+  showLogin();
+}
+$('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = $('login-btn');
+  btn.disabled = true; btn.textContent = 'Memeriksa...';
+  $('login-err').classList.add('hidden');
+  try {
+    const res = await call({ action: 'login', username: $('u').value, password: $('p').value });
+    TOKEN = res.token; USER = res.user;
+    sessionStorage.setItem('nilaiku_token', TOKEN);
+    sessionStorage.setItem('nilaiku_user', JSON.stringify(USER));
+    $('p').value = '';
+    startApp();
+  } catch (err) {
+    $('login-err').textContent = err.message;
+    $('login-err').classList.remove('hidden');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Masuk';
+  }
+});
+$('btn-logout').addEventListener('click', async () => {
+  if (!confirm('Keluar dari admin panel?')) return;
+  try { await api('logout'); } catch (e) { /* abaikan */ }
+  logoutLocal();
+});
+
+function startApp() {
+  $('login-view').classList.add('hidden');
+  $('app-view').classList.remove('hidden');
+  $('side-user').innerHTML = 'Masuk sebagai<br><strong style="color:#fff">' + esc(USER ? USER.nama : '') + '</strong>';
+  go(location.hash.replace('#', '') || 'dashboard');
+}
+
+/* ============ NAVIGASI ============ */
+const TITLES = { dashboard: 'Dashboard', mahasiswa: 'Data Mahasiswa', aspek: 'Aspek Penilaian', penilaian: 'Data Penilaian', rekap: 'Hasil & Rekapitulasi', pengaturan: 'Pengaturan' };
+$('nav').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-view]');
+  if (b) go(b.getAttribute('data-view'));
+});
+$('btn-menu').addEventListener('click', () => $('sidebar').classList.toggle('open'));
+
+function go(view) {
+  if (!TITLES[view]) view = 'dashboard';
+  CURRENT = view;
+  history.replaceState(null, '', '#' + view);
+  document.querySelectorAll('#nav button[data-view]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-view') === view));
+  $('top-title').textContent = TITLES[view];
+  $('sidebar').classList.remove('open');
+  destroyCharts();
+  $('content').innerHTML = '<div class="loading">Memuat data...</div>';
+  ({ dashboard: viewDashboard, mahasiswa: viewMahasiswa, aspek: viewAspek, penilaian: viewPenilaian, rekap: viewRekap, pengaturan: viewPengaturan })[view]()
+    .catch((err) => { $('content').innerHTML = `<div class="alert err">${esc(err.message)}</div>`; });
+}
+
+/* ============ DASHBOARD ============ */
+async function viewDashboard() {
+  const d = await api('dashboard');
+  if (CURRENT !== 'dashboard') return;
+  CACHE.app = d.pengaturan;
+  $('side-app').textContent = d.pengaturan.nama_aplikasi || 'NILAIKU';
+  const kpi = (ic, bg, v, l) => `<div class="kpi"><div class="ic" style="background:${bg}">${ic}</div><div><div class="v">${v}</div><div class="l">${l}</div></div></div>`;
+  $('content').innerHTML = `
+    <div class="page-head">
+      <div><h1>Dashboard</h1><p>Ringkasan data penilaian · Periode ${esc(d.pengaturan.periode)} · Status penilaian: <strong>${esc(d.pengaturan.status_penilaian)}</strong></p></div>
+      <button class="btn" onclick="go('dashboard')">Muat ulang</button>
+    </div>
+    <div class="grid-kpi">
+      ${kpi('<svg width="24" height="24" viewBox="0 0 24 24" fill="#1C8A57"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.6 3-6 7-6s7 2.4 7 6z"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 13.5c3 .2 5.5 2.3 5.5 5.5h-4.5"/></svg>', '#DDF1E6', d.mahasiswa, 'Mahasiswa aktif')}
+      ${kpi('<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1C8A57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M8.5 13l2.5 2.5 5-5"/></svg>', '#DDF1E6', d.totalPenilaian, 'Total penilaian · ' + d.hariIni + ' hari ini')}
+      ${kpi('<svg width="24" height="24" viewBox="0 0 24 24" fill="#E0A419"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z"/></svg>', '#FDF3D7', d.aspek, 'Aspek aktif')}
+      ${kpi('<svg width="24" height="24" viewBox="0 0 24 24" fill="#2F62D0"><rect x="4" y="11" width="4" height="9" rx="1"/><rect x="10" y="5" width="4" height="15" rx="1"/><rect x="16" y="8" width="4" height="12" rx="1"/></svg>', '#E3ECFC', fmt(d.rataKeseluruhan), 'Rata-rata keseluruhan')}
+    </div>
+    <div class="row2">
+      <div class="panel" style="flex:2 1 480px"><h2>Tren nilai rata-rata (6 bulan)</h2><div style="height:260px"><canvas id="c-tren"></canvas></div></div>
+      <div class="panel quick" style="flex:1 1 260px"><h2>Menu cepat</h2>
+        <button onclick="go('mahasiswa')">Kelola mahasiswa <span>›</span></button>
+        <button onclick="go('aspek')">Kelola aspek <span>›</span></button>
+        <button onclick="go('penilaian')">Lihat detail penilaian <span>›</span></button>
+        <button onclick="go('rekap')">Rekap &amp; export laporan <span>›</span></button>
+        <button onclick="go('pengaturan')">Buka / tutup penilaian <span>›</span></button>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="panel"><h2>Penilaian terbaru</h2>
+        ${d.terbaru.length ? d.terbaru.map((t) => `
+          <div class="feed-item">
+            <div class="feed-top"><strong>${esc(t.nama)}</strong><span>${fmt(t.rata)} ${predChip(t.predikat)}</span></div>
+            ${t.komentar ? `<div class="feed-kom">“${esc(t.komentar)}”</div>` : ''}
+            <div class="feed-time">${esc(t.tanggal)}</div>
+          </div>`).join('') : '<div class="empty">Belum ada penilaian masuk.</div>'}
+      </div>
+      <div class="panel"><h2>Peringkat teratas</h2>
+        ${d.top.length ? `<div class="table-box"><table><thead><tr><th>#</th><th>Nama</th><th class="num">Penilaian</th><th class="num">Rata-rata</th><th>Predikat</th></tr></thead><tbody>
+          ${d.top.map((r) => `<tr><td><span class="rank r${r.peringkat}">${r.peringkat}</span></td><td>${esc(r.nama)}</td><td class="num">${r.jumlah}</td><td class="num"><strong>${fmt(r.rata)}</strong></td><td>${predChip(r.predikat)}</td></tr>`).join('')}
+        </tbody></table></div>` : '<div class="empty">Belum ada data.</div>'}
+        ${d.belumDinilai.length ? `<p style="margin:14px 0 0;color:var(--teks-3)"><strong>Belum dinilai:</strong> ${d.belumDinilai.map(esc).join(', ')}</p>` : ''}
+      </div>
+    </div>`;
+  if (window.Chart) {
+    CHARTS.push(new Chart($('c-tren'), {
+      type: 'line',
+      data: {
+        labels: d.tren.map((t) => t.label),
+        datasets: [{ label: 'Rata-rata', data: d.tren.map((t) => t.rata), borderColor: '#1C8A57', backgroundColor: 'rgba(28,138,87,.12)', fill: true, tension: .3, pointRadius: 5, pointBackgroundColor: '#1C8A57', spanGaps: true }]
+      },
+      options: {
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { callbacks: { afterLabel: (c) => d.tren[c.dataIndex].jumlah + ' penilaian' } } },
+        scales: { y: { min: 1, max: 4, ticks: { stepSize: 0.5 } } }
+      }
+    }));
+  }
+}
+
+/* ============ MAHASISWA ============ */
+async function viewMahasiswa() {
+  const rows = await api('listMahasiswa');
+  if (CURRENT !== 'mahasiswa') return;
+  $('content').innerHTML = `
+    <div class="page-head">
+      <div><h1>Data Mahasiswa</h1><p>${rows.length} mahasiswa terdaftar. Hanya mahasiswa berstatus Aktif yang tampil di halaman publik.</p></div>
+      <div class="toolbar"><input id="f-q" placeholder="Cari nama..." aria-label="Cari mahasiswa"><button class="btn btn-primary" id="add">+ Tambah mahasiswa</button></div>
+    </div>
+    <div class="table-box"><table>
+      <thead><tr><th>ID</th><th>Nama</th><th>Keterangan</th><th class="num">Penilaian</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>`;
+  const render = () => {
+    const q = $('f-q').value.toLowerCase();
+    const list = rows.filter((r) => (r.nama + ' ' + r.keterangan + ' ' + r.id).toLowerCase().includes(q));
+    $('tb').innerHTML = list.length ? list.map((r) => `
+      <tr>
+        <td>${esc(r.id)}</td><td><strong>${esc(r.nama)}</strong></td><td>${esc(r.keterangan)}</td>
+        <td class="num">${r.jumlah}</td>
+        <td><span class="chip ${r.status === 'Aktif' ? 'st-aktif' : 'st-non'}">${esc(r.status)}</span></td>
+        <td><div class="aksi">
+          <button class="btn btn-sm" data-edit="${esc(r.id)}">Edit</button>
+          ${r.jumlah === 0 ? `<button class="btn btn-sm btn-danger" data-del="${esc(r.id)}">Hapus</button>` : ''}
+        </div></td>
+      </tr>`).join('') : '<tr><td colspan="6" class="empty">Tidak ada data.</td></tr>';
+  };
+  render();
+  $('f-q').oninput = render;
+  $('add').onclick = () => formMahasiswa();
+  $('tb').onclick = async (e) => {
+    const ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-del]');
+    if (ed) formMahasiswa(rows.find((r) => r.id === ed.getAttribute('data-edit')));
+    if (del) {
+      const r = rows.find((x) => x.id === del.getAttribute('data-del'));
+      if (!confirm('Hapus mahasiswa "' + r.nama + '"?')) return;
+      try { await api('deleteMahasiswa', { id: r.id }); toast('Mahasiswa dihapus.'); go('mahasiswa'); } catch (err) { toast(err.message, true); }
+    }
+  };
+}
+function formMahasiswa(r) {
+  r = r || {};
+  openModal(r.id ? 'Edit mahasiswa' : 'Tambah mahasiswa', `
+    <div class="field"><label for="m-nama">Nama</label><input id="m-nama" name="nama" required maxlength="120" value="${esc(r.nama || '')}"></div>
+    <div class="field"><label for="m-ket">Keterangan (opsional)</label><input id="m-ket" name="keterangan" maxlength="200" value="${esc(r.keterangan || '')}" placeholder="Misal NIM atau kelas"></div>
+    <div class="field"><label for="m-st">Status</label><select id="m-st" name="status"><option ${r.status !== 'Nonaktif' ? 'selected' : ''}>Aktif</option><option ${r.status === 'Nonaktif' ? 'selected' : ''}>Nonaktif</option></select></div>`,
+  async (fd) => {
+    await api('saveMahasiswa', { id: r.id || '', nama: fd.get('nama'), keterangan: fd.get('keterangan'), status: fd.get('status') });
+    toast('Data mahasiswa disimpan.');
+    go('mahasiswa');
+  });
+}
+
+/* ============ ASPEK ============ */
+async function viewAspek() {
+  const rows = await api('listAspek');
+  if (CURRENT !== 'aspek') return;
+  $('content').innerHTML = `
+    <div class="page-head">
+      <div><h1>Aspek Penilaian</h1><p>${rows.filter((r) => r.status === 'Aktif').length} aspek aktif. Semua aspek berbobot sama, skala 1 sampai 4.</p></div>
+      <button class="btn btn-primary" id="add">+ Tambah aspek</button>
+    </div>
+    <div class="table-box"><table>
+      <thead><tr><th class="num">Urutan</th><th>Kode</th><th>Kategori</th><th>Nama aspek</th><th>Deskripsi</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody id="tb">${rows.length ? rows.map((r) => `
+        <tr>
+          <td class="num">${r.urutan}</td><td><strong>${esc(r.id)}</strong></td><td>${esc(r.kategori || '-')}</td>
+          <td><strong>${esc(r.nama)}</strong></td><td style="color:var(--teks-2)">${esc(r.deskripsi)}</td>
+          <td><span class="chip ${r.status === 'Aktif' ? 'st-aktif' : 'st-non'}">${esc(r.status)}</span></td>
+          <td><div class="aksi"><button class="btn btn-sm" data-edit="${esc(r.id)}">Edit</button><button class="btn btn-sm btn-danger" data-del="${esc(r.id)}">Hapus</button></div></td>
+        </tr>`).join('') : '<tr><td colspan="7" class="empty">Belum ada aspek.</td></tr>'}</tbody>
+    </table></div>
+    <p style="color:var(--teks-3);margin-top:12px">Aspek yang sudah dipakai dalam penilaian tidak bisa dihapus. Ubah statusnya menjadi Nonaktif agar tidak tampil lagi di form.</p>`;
+  $('add').onclick = () => formAspek(null, rows.length + 1);
+  $('tb').onclick = async (e) => {
+    const ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-del]');
+    if (ed) formAspek(rows.find((r) => r.id === ed.getAttribute('data-edit')));
+    if (del) {
+      const id = del.getAttribute('data-del');
+      if (!confirm('Hapus aspek ' + id + '?')) return;
+      try { await api('deleteAspek', { id }); toast('Aspek dihapus.'); go('aspek'); } catch (err) { toast(err.message, true); }
+    }
+  };
+}
+function formAspek(r, nextUrut) {
+  const edit = !!r;
+  r = r || { urutan: nextUrut, status: 'Aktif' };
+  openModal(edit ? 'Edit aspek ' + r.id : 'Tambah aspek', `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">
+      <div class="field"><label for="m-id">Kode</label><input id="m-id" name="id" maxlength="20" value="${esc(r.id || '')}" ${edit ? 'readonly style="background:#F3F7F5"' : 'placeholder="Misal A6 (kosongkan untuk otomatis)"'}></div>
+      <div class="field"><label for="m-kat">Kategori</label><input id="m-kat" name="kategori" maxlength="40" value="${esc(r.kategori || '')}" placeholder="Misal A"></div>
+    </div>
+    <div class="field"><label for="m-nama">Nama aspek</label><input id="m-nama" name="nama" required maxlength="120" value="${esc(r.nama || '')}"></div>
+    <div class="field"><label for="m-desc">Deskripsi</label><textarea id="m-desc" name="deskripsi" maxlength="300">${esc(r.deskripsi || '')}</textarea></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">
+      <div class="field"><label for="m-ur">Urutan</label><input id="m-ur" name="urutan" type="number" min="1" value="${esc(r.urutan)}"></div>
+      <div class="field"><label for="m-st">Status</label><select id="m-st" name="status"><option ${r.status !== 'Nonaktif' ? 'selected' : ''}>Aktif</option><option ${r.status === 'Nonaktif' ? 'selected' : ''}>Nonaktif</option></select></div>
+    </div>`,
+  async (fd) => {
+    await api('saveAspek', { mode: edit ? 'edit' : 'new', id: fd.get('id'), kategori: fd.get('kategori'), nama: fd.get('nama'), deskripsi: fd.get('deskripsi'), urutan: fd.get('urutan'), status: fd.get('status') });
+    toast('Aspek disimpan.');
+    go('aspek');
+  });
+}
+
+/* ============ DATA PENILAIAN ============ */
+async function viewPenilaian() {
+  const rows = await api('listPenilaian');
+  if (CURRENT !== 'penilaian') return;
+  $('content').innerHTML = `
+    <div class="page-head">
+      <div><h1>Data Penilaian</h1><p>${rows.length} pengiriman tercatat. Penilaian yang dibatalkan tidak dihitung dalam rekap.</p></div>
+      <div class="toolbar">
+        <input id="f-q" placeholder="Cari nama / komentar..." aria-label="Cari penilaian">
+        <select id="f-st" aria-label="Filter status"><option value="">Semua status</option><option>Valid</option><option>Batal</option></select>
+      </div>
+    </div>
+    <div class="table-box"><table>
+      <thead><tr><th>Tanggal</th><th>Mahasiswa</th><th class="num">Rata-rata</th><th>Predikat</th><th>Komentar</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>`;
+  const render = () => {
+    const q = $('f-q').value.toLowerCase(), st = $('f-st').value;
+    const list = rows.filter((r) => (!st || r.status === st) && (r.nama + ' ' + r.komentar).toLowerCase().includes(q));
+    $('tb').innerHTML = list.length ? list.map((r) => `
+      <tr style="${r.status === 'Batal' ? 'opacity:.6' : ''}">
+        <td style="white-space:nowrap">${esc(r.tanggal)}</td><td><strong>${esc(r.nama)}</strong></td>
+        <td class="num">${fmt(r.rata)}</td><td>${predChip(r.predikat)}</td>
+        <td style="max-width:320px;color:var(--teks-2)">${esc(r.komentar) || '<span style="color:#9AA8A2">-</span>'}</td>
+        <td><span class="chip ${r.status === 'Batal' ? 'st-batal' : 'st-aktif'}">${esc(r.status)}</span></td>
+        <td><div class="aksi">
+          <button class="btn btn-sm" data-det="${esc(r.id)}">Detail</button>
+          ${r.status === 'Batal' ? `<button class="btn btn-sm" data-st="Valid" data-id="${esc(r.id)}">Pulihkan</button>` : `<button class="btn btn-sm btn-danger" data-st="Batal" data-id="${esc(r.id)}">Batalkan</button>`}
+        </div></td>
+      </tr>`).join('') : '<tr><td colspan="7" class="empty">Tidak ada data.</td></tr>';
+  };
+  render();
+  $('f-q').oninput = render;
+  $('f-st').onchange = render;
+  $('tb').onclick = async (e) => {
+    const det = e.target.closest('[data-det]'), st = e.target.closest('[data-st]');
+    if (det) {
+      const r = rows.find((x) => x.id === det.getAttribute('data-det'));
+      try {
+        const items = await api('detailPenilaian', { id: r.id });
+        openModal('Detail penilaian', `
+          <p style="margin:0 0 12px;color:var(--teks-2)"><strong>${esc(r.nama)}</strong> · ${esc(r.tanggal)} · rata-rata ${fmt(r.rata)} ${predChip(r.predikat)}</p>
+          <div class="table-box"><table><thead><tr><th>Kode</th><th>Aspek</th><th class="num">Nilai</th></tr></thead><tbody>
+            ${items.map((i) => `<tr><td>${esc(i.id)}</td><td>${esc(i.nama)}</td><td class="num"><strong>${i.nilai}</strong></td></tr>`).join('')}
+          </tbody></table></div>
+          ${r.komentar ? `<p style="margin:14px 0 0"><strong>Komentar:</strong> ${esc(r.komentar)}</p>` : ''}`);
+      } catch (err) { toast(err.message, true); }
+    }
+    if (st) {
+      const status = st.getAttribute('data-st');
+      if (status === 'Batal' && !confirm('Batalkan penilaian ini? Nilainya tidak akan dihitung dalam rekap.')) return;
+      try { await api('setStatusPenilaian', { id: st.getAttribute('data-id'), status }); toast('Status diperbarui.'); go('penilaian'); } catch (err) { toast(err.message, true); }
+    }
+  };
+}
+
+/* ============ REKAP ============ */
+async function viewRekap(bulan) {
+  bulan = bulan || 'semua';
+  const [d, app] = await Promise.all([api('rekap', { bulan }), CACHE.app ? Promise.resolve(CACHE.app) : api('getPengaturan')]);
+  CACHE.app = app;
+  CACHE.rekap = d;
+  if (CURRENT !== 'rekap') return;
+  const aspekAktif = d.aspek.filter((a) => a.aktif || a.rata !== null);
+  $('content').innerHTML = `
+    <div class="print-head">
+      <h2 style="margin:0">${esc(app.nama_aplikasi)} · Rekapitulasi Penilaian</h2>
+      <div>Periode: ${esc(bulan === 'semua' ? app.periode + ' (semua data)' : (d.daftarBulan.find((b) => b.value === bulan) || {}).label || bulan)} · Dicetak ${esc(d.dicetak)}</div>
+    </div>
+    <div class="page-head no-print">
+      <div><h1>Hasil &amp; Rekapitulasi</h1><p>${d.totalPenilaian} penilaian valid · rata-rata keseluruhan ${fmt(d.rataKeseluruhan)}</p></div>
+      <div class="toolbar">
+        <select id="f-bulan" aria-label="Filter bulan"><option value="semua">Semua bulan</option>${d.daftarBulan.map((b) => `<option value="${esc(b.value)}" ${b.value === bulan ? 'selected' : ''}>${esc(b.label)}</option>`).join('')}</select>
+        <label style="display:flex;align-items:center;gap:6px;font-weight:600"><input type="checkbox" id="f-detail"> Nilai per aspek</label>
+        <button class="btn" id="btn-csv">Export Excel (CSV)</button>
+        <button class="btn btn-primary" id="btn-pdf">Export PDF</button>
+      </div>
+    </div>
+    <div class="panel" style="margin-bottom:20px">
+      <h2>Rekap per mahasiswa</h2>
+      <div class="table-box"><table id="t-rekap"></table></div>
+      <p style="margin:10px 0 0;color:var(--teks-3);font-size:13px">Nilai rata-rata dihitung dari seluruh nilai aspek pada semua penilaian valid. Predikat: 1,00–1,74 Kurang · 1,75–2,49 Cukup · 2,50–3,49 Baik · 3,50–4,00 Sangat Baik.</p>
+    </div>
+    <div class="row2">
+      <div class="panel"><h2>Grafik rekapitulasi</h2><div style="height:300px"><canvas id="c-rekap"></canvas></div></div>
+      <div class="panel"><h2>Rata-rata per aspek</h2><div class="bars">
+        ${aspekAktif.map((a) => `<div class="b"><div class="bl"><span>${esc(a.id)} · ${esc(a.nama)}</span><strong>${fmt(a.rata)}</strong></div><div class="bt"><div class="bf" style="width:${a.rata ? (a.rata / 4 * 100).toFixed(1) : 0}%"></div></div></div>`).join('') || '<div class="empty">Belum ada aspek.</div>'}
+      </div></div>
+    </div>`;
+  const renderTable = () => {
+    const det = $('f-detail').checked;
+    $('t-rekap').innerHTML = `
+      <thead><tr><th class="num">No</th><th>Nama mahasiswa</th><th class="num">Jumlah penilaian</th>${det ? aspekAktif.map((a) => `<th class="num" title="${esc(a.nama)}">${esc(a.id)}</th>`).join('') : ''}<th class="num">Nilai rata-rata</th><th>Predikat</th><th class="num">Peringkat</th></tr></thead>
+      <tbody>${d.rows.length ? d.rows.map((r, i) => `
+        <tr><td class="num">${i + 1}</td><td><strong>${esc(r.nama)}</strong></td><td class="num">${r.jumlah}</td>
+        ${det ? aspekAktif.map((a) => `<td class="num">${fmt(r.aspek[a.id])}</td>`).join('') : ''}
+        <td class="num"><strong>${fmt(r.rata)}</strong></td><td>${predChip(r.predikat)}</td>
+        <td class="num">${r.peringkat === '-' ? '-' : `<span class="rank r${r.peringkat}">${r.peringkat}</span>`}</td></tr>`).join('') : `<tr><td colspan="${7 + (det ? aspekAktif.length : 0)}" class="empty">Belum ada data.</td></tr>`}
+      </tbody>`;
+  };
+  renderTable();
+  $('f-detail').onchange = renderTable;
+  $('f-bulan').onchange = () => { destroyCharts(); $('content').innerHTML = '<div class="loading">Memuat data...</div>'; viewRekap($('f-bulan').value).catch((e) => toast(e.message, true)); };
+  $('btn-pdf').onclick = () => window.print();
+  $('btn-csv').onclick = () => exportCsv(d, aspekAktif, bulan);
+  if (window.Chart) {
+    const dataRows = d.rows.filter((r) => r.rata !== null);
+    CHARTS.push(new Chart($('c-rekap'), {
+      type: 'bar',
+      data: { labels: dataRows.map((r) => r.nama), datasets: [{ label: 'Nilai rata-rata', data: dataRows.map((r) => r.rata), backgroundColor: dataRows.map((r) => r.rata >= 3.5 ? '#1C8A57' : r.rata >= 2.5 ? '#2F62D0' : r.rata >= 1.75 ? '#C46A12' : '#C8352A'), borderRadius: 6 }] },
+      options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 4, ticks: { stepSize: 1 } }, x: { ticks: { autoSkip: false, maxRotation: 45 } } } }
+    }));
+  }
+}
+function exportCsv(d, aspek, bulan) {
+  const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const num = (v) => (v === null || v === undefined) ? '' : String(v).replace('.', ',');
+  const head = ['No', 'Nama Mahasiswa', 'Jumlah Penilaian'].concat(aspek.map((a) => a.id + ' ' + a.nama), ['Nilai Rata-rata', 'Predikat', 'Peringkat']);
+  const lines = [head.map(q).join(';')];
+  d.rows.forEach((r, i) => {
+    lines.push([i + 1, r.nama, r.jumlah].concat(aspek.map((a) => num(r.aspek[a.id])), [num(r.rata), r.predikat, r.peringkat]).map(q).join(';'));
+  });
+  const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'rekap-penilaian-' + bulan + '.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ============ PENGATURAN ============ */
+async function viewPengaturan() {
+  const [s, logs] = await Promise.all([api('getPengaturan'), api('listLog')]);
+  if (CURRENT !== 'pengaturan') return;
+  CACHE.app = s;
+  $('content').innerHTML = `
+    <div class="page-head"><div><h1>Pengaturan</h1><p>Identitas aplikasi, periode, status penilaian dan keamanan akun.</p></div></div>
+    <div class="row2">
+      <form class="panel" id="f-set">
+        <h2>Aplikasi</h2>
+        <div class="field"><label for="s1">Nama aplikasi</label><input id="s1" name="nama_aplikasi" maxlength="60" value="${esc(s.nama_aplikasi)}"></div>
+        <div class="field"><label for="s2">Subjudul</label><input id="s2" name="subjudul" maxlength="120" value="${esc(s.subjudul)}"></div>
+        <div class="field"><label for="s3">Periode penilaian</label><input id="s3" name="periode" maxlength="60" value="${esc(s.periode)}" placeholder="Misal Desember 2026"></div>
+        <div class="field"><label for="s4">Status penilaian publik</label><select id="s4" name="status_penilaian"><option ${s.status_penilaian !== 'Tutup' ? 'selected' : ''}>Buka</option><option ${s.status_penilaian === 'Tutup' ? 'selected' : ''}>Tutup</option></select></div>
+        <button class="btn btn-primary">Simpan pengaturan</button>
+      </form>
+      <form class="panel" id="f-pw">
+        <h2>Ganti password</h2>
+        <div class="field"><label for="pw1">Password lama</label><input id="pw1" name="lama" type="password" autocomplete="current-password" required></div>
+        <div class="field"><label for="pw2">Password baru (min. 8 karakter)</label><input id="pw2" name="baru" type="password" minlength="8" autocomplete="new-password" required></div>
+        <div class="field"><label for="pw3">Ulangi password baru</label><input id="pw3" name="ulang" type="password" minlength="8" autocomplete="new-password" required></div>
+        <button class="btn btn-primary">Ganti password</button>
+      </form>
+    </div>
+    <div class="panel"><h2>Log aktivitas administrator</h2>
+      <div class="table-box"><table><thead><tr><th>Waktu</th><th>User</th><th>Aktivitas</th><th>Keterangan</th></tr></thead><tbody>
+        ${logs.length ? logs.map((l) => `<tr><td style="white-space:nowrap">${esc(l.waktu)}</td><td>${esc(l.username)}</td><td>${esc(l.aktivitas)}</td><td style="color:var(--teks-2)">${esc(l.keterangan)}</td></tr>`).join('') : '<tr><td colspan="4" class="empty">Belum ada aktivitas.</td></tr>'}
+      </tbody></table></div>
+    </div>`;
+  $('f-set').onsubmit = async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    try {
+      CACHE.app = await api('savePengaturan', Object.fromEntries(fd.entries()));
+      $('side-app').textContent = CACHE.app.nama_aplikasi;
+      toast('Pengaturan disimpan.');
+    } catch (err) { toast(err.message, true); }
+  };
+  $('f-pw').onsubmit = async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    if (fd.get('baru') !== fd.get('ulang')) return toast('Ulangi password baru tidak sama.', true);
+    try { await api('changePassword', { lama: fd.get('lama'), baru: fd.get('baru') }); e.target.reset(); toast('Password berhasil diganti.'); } catch (err) { toast(err.message, true); }
+  };
+}
+
+/* ============ MULAI ============ */
+if (TOKEN) {
+  api('me').then((u) => { USER = u; startApp(); }).catch(() => showLogin());
+} else {
+  showLogin();
+}
+</script>
+</body>
+</html>
