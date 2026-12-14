@@ -108,6 +108,34 @@ tbody tr:hover td{background:#FAFCFB}
 .cnt{font-weight:700}.cnt small{display:block;font-weight:500;color:var(--teks-3);font-size:11px}
 .leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--teks-2)}
 .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+/* form final */
+.fs-wrap{display:flex;gap:6px}
+.fs{width:46px;height:40px;border-radius:9px;border:2px solid;font-weight:800;font-size:16px;cursor:pointer;background:#fff}
+.fs.v1{color:#A32117;border-color:#F4C4BF;background:#FDE8E7}.fs.v1.on{background:#C8352A;border-color:#C8352A;color:#fff}
+.fs.v2{color:#9A4A07;border-color:#F3D2AC;background:#FDEEDC}.fs.v2.on{background:#C46A12;border-color:#C46A12;color:#fff}
+.fs.v3{color:#1C48A6;border-color:#C3D4F6;background:#E3ECFC}.fs.v3.on{background:#2F62D0;border-color:#2F62D0;color:#fff}
+.fs.v4{color:#0C5A39;border-color:#B7E0C8;background:#DDF1E6}.fs.v4.on{background:#1C8A57;border-color:#1C8A57;color:#fff}
+.sb{display:inline-flex;gap:4px;font-size:12px;font-variant-numeric:tabular-nums}
+.sb span{min-width:34px;padding:3px 5px;border-radius:6px;text-align:center;background:#F3F7F5}
+.sb b{font-weight:800}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:1px}
+.tag-split{background:#FFF1D6;color:#7A4A06}.tag-edit{background:#EDE7FB;color:#4B2C99}
+.kat-row td{background:#0F3D2B;color:#fff;font-weight:800}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px 20px;margin-bottom:18px}
+.info-grid > div > span{display:block;font-size:12px;color:var(--teks-3);font-weight:600}
+.info-grid div strong{font-size:16px}
+.ttd{display:none}
+.print-text{display:none}
+.kom-box{width:100%;min-height:150px;padding:12px 14px;border:1px solid var(--garis-2);border-radius:10px;line-height:1.6}
+.kom-box:focus,#ff-catatan:focus{outline:none;border-color:var(--hijau);box-shadow:0 0 0 3px rgba(28,138,87,.15)}
+@media print{
+  .fs{width:30px;height:28px;font-size:13px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .fs:not(.on){opacity:.35}
+  .sb span,.tag,.kat-row td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ttd{display:flex;justify-content:flex-end;margin-top:40px}
+  textarea.has-print{display:none}
+  .print-text{display:block!important;white-space:pre-wrap;line-height:1.6}
+}
 
 /* modal & toast */
 .modal-bg{position:fixed;inset:0;background:rgba(10,30,22,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
@@ -170,6 +198,7 @@ tbody tr:hover td{background:#FAFCFB}
       <button data-view="aspek"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3"/></svg>Aspek Penilaian</button>
       <button data-view="penilaian"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 13l2.5 2.5 5-5"/></svg>Data Penilaian</button>
       <button data-view="rekap"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="11" width="4" height="9" rx="1"/><rect x="10" y="5" width="4" height="15" rx="1"/><rect x="16" y="8" width="4" height="12" rx="1"/></svg>Hasil &amp; Rekapitulasi</button>
+      <button data-view="final"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8.5 15l2.5 2.5 4.5-4.5"/></svg>Form Final</button>
       <button data-view="pengaturan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Pengaturan</button>
       <button id="btn-logout" style="margin-top:auto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 12H3"/><path d="M8 7l-5 5 5 5"/><path d="M14 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5"/></svg>Logout</button>
     </nav>
@@ -191,7 +220,7 @@ tbody tr:hover td{background:#FAFCFB}
 <script>
 /* ============ KONFIGURASI ============ */
 // Ganti dengan URL Web App Google Apps Script (berakhiran /exec), sama dengan di index.html
-const API_URL = 'https://script.google.com/macros/s/AKfycbwibqDiNCUA07OqbJcKRNNILqDurmGu4Xxm2Cn-fjKuk56n3NxEbcn_WFtwX39XFfB_/exec';
+const API_URL = 'PASTE_URL_WEB_APP_DI_SINI';
 
 /* ============ UTIL ============ */
 const $ = (id) => document.getElementById(id);
@@ -315,7 +344,7 @@ function startApp() {
 }
 
 /* ============ NAVIGASI ============ */
-const TITLES = { dashboard: 'Dashboard', mahasiswa: 'Data Mahasiswa', aspek: 'Aspek Penilaian', penilaian: 'Data Penilaian', rekap: 'Hasil & Rekapitulasi', pengaturan: 'Pengaturan' };
+const TITLES = { dashboard: 'Dashboard', mahasiswa: 'Data Mahasiswa', aspek: 'Aspek Penilaian', penilaian: 'Data Penilaian', rekap: 'Hasil & Rekapitulasi', final: 'Form Final', pengaturan: 'Pengaturan' };
 $('nav').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-view]');
   if (b) go(b.getAttribute('data-view'));
@@ -331,7 +360,7 @@ function go(view) {
   $('sidebar').classList.remove('open');
   destroyCharts();
   $('content').innerHTML = '<div class="loading">Memuat data...</div>';
-  ({ dashboard: viewDashboard, mahasiswa: viewMahasiswa, aspek: viewAspek, penilaian: viewPenilaian, rekap: viewRekap, pengaturan: viewPengaturan })[view]()
+  ({ dashboard: viewDashboard, mahasiswa: viewMahasiswa, aspek: viewAspek, penilaian: viewPenilaian, rekap: viewRekap, final: () => viewFinal(), pengaturan: viewPengaturan })[view]()
     .catch((err) => { $('content').innerHTML = `<div class="alert err">${esc(err.message)}</div>`; });
 }
 
@@ -488,12 +517,14 @@ function formAspek(r, nextUrut) {
     </div>
     <div class="field"><label for="m-nama">Nama aspek</label><input id="m-nama" name="nama" required maxlength="120" value="${esc(r.nama || '')}"></div>
     <div class="field"><label for="m-desc">Deskripsi</label><textarea id="m-desc" name="deskripsi" maxlength="300">${esc(r.deskripsi || '')}</textarea></div>
+    <div class="field"><label for="m-sp">Kalimat pujian (dipakai bila nilai final 4, opsional)</label><input id="m-sp" name="saranPositif" maxlength="200" value="${esc(r.saranPositif || '')}" placeholder="Misal: Selalu hadir tepat waktu dan taat aturan."></div>
+    <div class="field"><label for="m-sk">Kalimat saran perbaikan (dipakai bila nilai final 1–2, opsional)</label><input id="m-sk" name="saranPerbaikan" maxlength="200" value="${esc(r.saranPerbaikan || '')}" placeholder="Misal: Tingkatkan kedisiplinan dan ketepatan waktu."></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">
       <div class="field"><label for="m-ur">Urutan</label><input id="m-ur" name="urutan" type="number" min="1" value="${esc(r.urutan)}"></div>
       <div class="field"><label for="m-st">Status</label><select id="m-st" name="status"><option ${r.status !== 'Nonaktif' ? 'selected' : ''}>Aktif</option><option ${r.status === 'Nonaktif' ? 'selected' : ''}>Nonaktif</option></select></div>
     </div>`,
   async (fd) => {
-    await api('saveAspek', { mode: edit ? 'edit' : 'new', id: fd.get('id'), kategori: fd.get('kategori'), nama: fd.get('nama'), deskripsi: fd.get('deskripsi'), urutan: fd.get('urutan'), status: fd.get('status') });
+    await api('saveAspek', { mode: edit ? 'edit' : 'new', id: fd.get('id'), kategori: fd.get('kategori'), nama: fd.get('nama'), deskripsi: fd.get('deskripsi'), urutan: fd.get('urutan'), status: fd.get('status'), saranPositif: fd.get('saranPositif'), saranPerbaikan: fd.get('saranPerbaikan') });
     toast('Aspek disimpan.');
     go('aspek');
   });
@@ -686,6 +717,367 @@ function exportCsv(d, aspek, bulan) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+/* ============ FORM FINAL ============ */
+const FINAL = { data: null, nilai: {}, variasi: 0 };
+const SKOR_KATA = ['Kurang', 'Cukup', 'Baik', 'Sangat Baik'];
+const predikatDari = (v) => { v = Math.round(v * 100) / 100; return v >= 3.5 ? 'Sangat Baik' : v >= 2.5 ? 'Baik' : v >= 1.75 ? 'Cukup' : 'Kurang'; };
+
+async function viewFinal(id) {
+  if (id) return viewFinalForm(id);
+  const d = await api('listFinal');
+  if (CURRENT !== 'final') return;
+  const done = d.rows.filter((r) => r.final).length;
+  $('content').innerHTML = `
+    <div class="page-head">
+      <div><h1>Form Final</h1><p>Menggabungkan seluruh penilaian tiap mahasiswa menjadi satu form dengan nilai kesimpulan per aspek. ${done} dari ${d.rows.length} mahasiswa sudah disimpan.</p></div>
+      <div class="toolbar"><input id="f-q" placeholder="Cari nama..." aria-label="Cari mahasiswa"><button class="btn" id="btn-csv-final">Export semua (CSV)</button></div>
+    </div>
+    <div class="panel" style="margin-bottom:16px;color:var(--teks-2)">
+      <strong style="color:var(--teks)">Aturan kesimpulan:</strong> rata-rata tiap aspek dikonversi dengan tabel predikat. 3,50–4,00 → 4 · 2,50–3,49 → 3 · 1,75–2,49 → 2 · 1,00–1,74 → 1.
+      Aspek bertanda <span class="tag tag-split" style="margin:0">Terbelah</span> berarti penilai tidak sepakat (≥40% memberi 1–2 dan ≥40% memberi 3–4), jadi sebaiknya diperiksa sebelum disimpan.
+    </div>
+    <div class="table-box"><table>
+      <thead><tr><th>Nama mahasiswa</th><th class="num">Penilaian</th><th class="num">Aspek terbelah</th><th>Status</th><th class="num">Rata-rata final</th><th>Predikat</th><th>Aksi</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>`;
+  const render = () => {
+    const q = $('f-q').value.toLowerCase();
+    const list = d.rows.filter((r) => r.nama.toLowerCase().includes(q));
+    $('tb').innerHTML = list.length ? list.map((r) => {
+      const status = !r.jumlah ? '<span class="chip p-x">Belum ada penilaian</span>'
+        : !r.final ? '<span class="chip p-c">Belum disimpan</span>'
+        : r.perluUpdate ? '<span class="chip p-k" title="Ada penilaian baru setelah form final disimpan">Perlu diperbarui</span>'
+        : `<span class="chip st-aktif" title="Disimpan ${esc(r.tanggal)} oleh ${esc(r.oleh)}">Tersimpan</span>`;
+      return `<tr><td><strong>${esc(r.nama)}</strong></td><td class="num">${r.jumlah}</td>
+        <td class="num">${r.terbelah ? `<span class="tag tag-split" style="margin:0">${r.terbelah}</span>` : '0'}</td>
+        <td>${status}</td><td class="num"><strong>${r.rataFinal === null ? '-' : fmt(r.rataFinal)}</strong></td><td>${r.predikatFinal ? predChip(r.predikatFinal) : '-'}</td>
+        <td>${r.jumlah ? `<button class="btn btn-sm ${r.final ? '' : 'btn-primary'}" data-open="${esc(r.id)}">${r.final ? 'Buka' : 'Buat form final'}</button>` : ''}</td></tr>`;
+    }).join('') : '<tr><td colspan="7" class="empty">Tidak ada data.</td></tr>';
+  };
+  render();
+  $('f-q').oninput = render;
+  $('tb').onclick = (e) => { const b = e.target.closest('[data-open]'); if (b) openFinal(b.getAttribute('data-open')); };
+  $('btn-csv-final').onclick = () => exportFinalCsv(d);
+}
+
+function openFinal(id) {
+  destroyCharts();
+  $('content').innerHTML = '<div class="loading">Memuat data...</div>';
+  viewFinalForm(id).catch((err) => { $('content').innerHTML = `<div class="alert err">${esc(err.message)}</div>`; });
+}
+
+async function viewFinalForm(id) {
+  const [f, app] = await Promise.all([api('formFinal', { id }), CACHE.app ? Promise.resolve(CACHE.app) : api('getPengaturan')]);
+  applyApp(app);
+  if (CURRENT !== 'final') return;
+  FINAL.data = f;
+  FINAL.nilai = {};
+  FINAL.variasi = 0;
+  f.items.forEach((it) => { FINAL.nilai[it.id] = it.final || it.otomatis; });
+  const groups = [];
+  const gmap = {};
+  f.items.forEach((it) => { const k = it.kategori || ''; if (!gmap[k]) { gmap[k] = []; groups.push(k); } gmap[k].push(it); });
+  const terbelah = f.items.filter((i) => i.terbelah).length;
+  const ts = f.tersimpan;
+  $('content').innerHTML = `
+    <div class="print-head">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #0F3D2B;padding-bottom:8px">
+        <div><div style="font-size:20px;font-weight:800">${esc(app.nama_aplikasi)}</div><div>${esc(app.subjudul)}</div></div>
+        <div style="text-align:right"><div style="font-size:16px;font-weight:800">FORM PENILAIAN FINAL</div><div>${esc(app.lokasi ? app.lokasi + ' · ' : '')}Periode ${esc(app.periode)}</div></div>
+      </div>
+    </div>
+    <div class="page-head no-print">
+      <div><button class="btn btn-sm" id="btn-back-final" style="margin-bottom:10px">← Daftar form final</button><h1>Form Final · ${esc(f.mahasiswa.nama)}</h1>
+        <p>${ts ? `Tersimpan ${esc(ts.tanggal)} oleh ${esc(ts.oleh)}.${ts.jumlahSaatDisimpan !== f.jumlahPenilaian ? ` <strong style="color:#A32117">Ada ${f.jumlahPenilaian - ts.jumlahSaatDisimpan} penilaian baru sejak disimpan, periksa lalu simpan ulang.</strong>` : ''}` : 'Belum disimpan. Nilai final terisi otomatis dari kesimpulan dan masih bisa dikoreksi.'}</p></div>
+      <div class="toolbar">
+        <button class="btn" id="btn-auto">Kembalikan ke otomatis</button>
+        ${ts ? '<button class="btn btn-danger" id="btn-reset">Hapus form final</button>' : ''}
+        <button class="btn" id="btn-print">Cetak PDF</button>
+        <button class="btn btn-primary" id="btn-save">Simpan form final</button>
+      </div>
+    </div>
+    <div class="panel" style="margin-bottom:16px">
+      <div class="info-grid">
+        <div><span>Nama mahasiswa</span><strong>${esc(f.mahasiswa.nama)}</strong></div>
+        ${f.mahasiswa.keterangan ? `<div><span>Keterangan</span><strong>${esc(f.mahasiswa.keterangan)}</strong></div>` : ''}
+        <div><span>Jumlah penilaian digabung</span><strong>${f.jumlahPenilaian} penilaian</strong></div>
+        <div><span>Rata-rata final</span><strong id="ff-rata">-</strong></div>
+        <div><span>Predikat final</span><strong id="ff-pred">-</strong></div>
+      </div>
+      ${terbelah ? `<div class="alert no-print" style="background:#FFF6E5;color:#7A4A06;border:1px solid #F3D9A8;margin:0">${terbelah} aspek bertanda <strong>Terbelah</strong>: penilai tidak sepakat. Periksa sebarannya sebelum menyimpan.</div>` : ''}
+      <p style="margin:12px 0 0;color:var(--teks-3);font-size:13px">Sebaran = berapa kali nilai 1, 2, 3, 4 diberikan. Kesimpulan otomatis = rata-rata dikonversi tabel predikat (3,50–4,00 → 4 · 2,50–3,49 → 3 · 1,75–2,49 → 2 · 1,00–1,74 → 1).</p>
+    </div>
+    <div class="table-box" style="margin-bottom:16px"><table>
+      <thead><tr><th>Kode</th><th>Aspek</th><th>Sebaran 1 · 2 · 3 · 4</th><th class="num">Rata-rata</th><th class="num">Median</th><th class="num">Otomatis</th><th>Nilai final</th></tr></thead>
+      <tbody id="ff-body">${groups.map((g) => (g ? `<tr class="kat-row"><td colspan="7">Kategori ${esc(g)}</td></tr>` : '') + gmap[g].map((it) => `
+        <tr>
+          <td><strong>${esc(it.id)}</strong></td>
+          <td><strong>${esc(it.nama)}</strong>${it.terbelah ? '<span class="tag tag-split">Terbelah</span>' : ''}<span class="tag tag-edit hidden" id="ed-${esc(it.id)}">Dikoreksi</span>${it.deskripsi ? `<div style="color:var(--teks-3);font-size:12px;margin-top:2px">${esc(it.deskripsi)}</div>` : ''}</td>
+          <td><div class="sb">${it.sebaran.map((v, i) => `<span title="Nilai ${i + 1} (${SKOR_KATA[i]}) diberikan ${v} kali">${i + 1}: <b>${v}</b></span>`).join('')}</div></td>
+          <td class="num">${fmt(it.rata)}</td><td class="num">${it.median === null ? '-' : String(it.median).replace('.', ',')}</td>
+          <td class="num">${it.otomatis || '-'}</td>
+          <td><div class="fs-wrap" role="radiogroup" aria-label="Nilai final ${esc(it.id)}">${[1, 2, 3, 4].map((n) => `<button type="button" class="fs v${n}" role="radio" data-a="${esc(it.id)}" data-n="${n}" title="${n} ${SKOR_KATA[n - 1]}">${n}</button>`).join('')}</div></td>
+        </tr>`).join('')).join('')}</tbody>
+    </table></div>
+    <div class="panel" style="margin-bottom:16px">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
+        <h2 style="margin:0">Komentar untuk mahasiswa</h2>
+        <div class="toolbar no-print"><span id="kom-status" style="font-size:13px;color:var(--teks-3)"></span><button class="btn btn-sm" id="btn-kom">Ganti variasi kalimat</button></div>
+      </div>
+      <textarea id="ff-komentar" class="kom-box has-print" maxlength="2000"></textarea>
+      <div class="print-text" id="pr-komentar"></div>
+      <p class="no-print" style="margin:8px 0 0;font-size:13px;color:var(--teks-3)">Disusun otomatis dari nilai final: aspek bernilai 4 menjadi pujian, bernilai 1–2 menjadi saran perbaikan. Kalimatnya bisa diatur per aspek di menu Aspek Penilaian, dan teks ini bebas Anda edit sebelum disimpan.</p>
+    </div>
+    <div class="row2">
+      <div class="panel no-print"><h2>Catatan final <span class="no-print" style="font-weight:500;color:var(--teks-3);font-size:13px">(internal, tidak ikut dicetak)</span></h2><textarea id="ff-catatan" class="has-print" maxlength="1000" placeholder="Ringkasan atau catatan pengesahan (opsional)" style="width:100%;min-height:110px;padding:10px 12px;border:1px solid var(--garis-2);border-radius:10px">${esc(ts ? ts.catatan : '')}</textarea><div class="print-text" id="pr-catatan"></div></div>
+      <div class="panel${f.komentar.length ? '' : ' no-print'}"><h2>Komentar para penilai (${f.komentar.length})</h2>
+        ${f.komentar.length ? f.komentar.map((k) => `<div class="feed-item"><div class="feed-kom" style="margin:0">“${esc(k.teks)}”</div><div class="feed-time">${esc(k.tanggal)}</div></div>`).join('') : '<div class="empty" style="padding:12px">Tidak ada komentar.</div>'}
+      </div>
+    </div>
+    <div class="ttd"><div style="text-align:center;min-width:260px">${esc((app.lokasi ? app.lokasi.replace(/^Padukuhan\s+/i, '') + ', ' : '') + f.dicetak)}<br>${esc(app.jabatan_pengesah || 'Disahkan oleh')}${app.lokasi ? ' ' + esc(app.lokasi.replace(/^Padukuhan\s+/i, '')) : ''},<br><br><br><br><strong style="text-decoration:underline">${esc(app.nama_pengesah || (ts ? ts.oleh : (USER ? USER.nama : '')))}</strong></div></div>`;
+  const refresh = () => {
+    document.querySelectorAll('#ff-body .fs').forEach((b) => {
+      const on = FINAL.nilai[b.getAttribute('data-a')] === Number(b.getAttribute('data-n'));
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    f.items.forEach((it) => { const t = $('ed-' + it.id); if (t) t.classList.toggle('hidden', !(it.otomatis && FINAL.nilai[it.id] !== it.otomatis)); });
+    const vals = f.items.map((it) => FINAL.nilai[it.id]).filter(Boolean);
+    if (vals.length === f.items.length && vals.length) {
+      const r = vals.reduce((a, b) => a + b, 0) / vals.length;
+      $('ff-rata').textContent = fmt(r);
+      $('ff-pred').innerHTML = predChip(predikatDari(r));
+    } else { $('ff-rata').textContent = '-'; $('ff-pred').textContent = 'Lengkapi semua aspek'; }
+    if (!FINAL.komentarManual) setKomentar(buatKomentar(f, FINAL.nilai, FINAL.variasi), false);
+  };
+  const setKomentar = (teks, manual) => {
+    $('ff-komentar').value = teks;
+    $('pr-komentar').textContent = teks;
+    FINAL.komentarManual = manual;
+    $('kom-status').textContent = manual ? 'Sudah diedit manual' : 'Otomatis, mengikuti nilai final';
+  };
+  FINAL.komentarManual = !!(ts && ts.komentar);
+  if (FINAL.komentarManual) setKomentar(ts.komentar, true);
+  refresh();
+  $('ff-komentar').oninput = () => { FINAL.komentarManual = true; $('pr-komentar').textContent = $('ff-komentar').value; $('kom-status').textContent = 'Sudah diedit manual'; };
+  $('ff-catatan').oninput = () => { $('pr-catatan').textContent = $('ff-catatan').value; };
+  $('pr-catatan').textContent = $('ff-catatan').value;
+  $('btn-kom').onclick = () => {
+    if (FINAL.komentarManual && !confirm('Komentar yang sudah diedit akan diganti dengan versi otomatis. Lanjutkan?')) return;
+    FINAL.variasi++;
+    setKomentar(buatKomentar(f, FINAL.nilai, FINAL.variasi), false);
+  };
+  $('ff-body').onclick = (e) => {
+    const b = e.target.closest('.fs');
+    if (!b) return;
+    FINAL.nilai[b.getAttribute('data-a')] = Number(b.getAttribute('data-n'));
+    refresh();
+  };
+  $('btn-back-final').onclick = () => go('final');
+  $('btn-auto').onclick = () => { f.items.forEach((it) => { FINAL.nilai[it.id] = it.otomatis; }); refresh(); };
+  $('btn-print').onclick = () => window.print();
+  $('btn-save').onclick = async () => {
+    const btn = $('btn-save');
+    const koreksi = f.items.filter((it) => it.otomatis && FINAL.nilai[it.id] !== it.otomatis).length;
+    if (koreksi && !confirm(koreksi + ' aspek dikoreksi manual dari nilai otomatis. Koreksi ini akan tercatat di log. Lanjutkan?')) return;
+    btn.disabled = true; btn.textContent = 'Menyimpan...';
+    try {
+      const res = await api('saveFinal', { id: f.mahasiswa.id, nilai: FINAL.nilai, catatan: $('ff-catatan').value, komentar: $('ff-komentar').value });
+      toast('Form final disimpan · rata-rata ' + fmt(res.rata) + ' (' + res.predikat + ')');
+      openFinal(f.mahasiswa.id);
+    } catch (err) { toast(err.message, true); btn.disabled = false; btn.textContent = 'Simpan form final'; }
+  };
+  if ($('btn-reset')) $('btn-reset').onclick = async () => {
+    if (!confirm('Hapus form final ' + f.mahasiswa.nama + '? Data penilaian asli tidak ikut terhapus.')) return;
+    try { await api('resetFinal', { id: f.mahasiswa.id }); toast('Form final dihapus.'); openFinal(f.mahasiswa.id); } catch (err) { toast(err.message, true); }
+  };
+}
+
+/** Susun komentar dari nilai final: 4 = kekuatan, 3 = baik, 2 = perlu ditingkatkan, 1 = prioritas perbaikan.
+ *  Tiap jenis kalimat punya beberapa variasi. Pilihan variasi ditentukan dari ID mahasiswa,
+ *  jadi mahasiswa dengan nilai sama mendapat kalimat berbeda, tetapi komentar satu mahasiswa tetap
+ *  sama setiap kali form dibuka. Tombol "Ganti variasi kalimat" menggeser pilihan. */
+function buatKomentar(f, nilai, variasi) {
+  const vals = f.items.map((it) => nilai[it.id]).filter(Boolean);
+  if (!vals.length || vals.length !== f.items.length) return '';
+  const nama = f.mahasiswa.nama;
+  const rata = vals.reduce((a, b) => a + b, 0) / vals.length;
+  const pred = predikatDari(rata);
+  const r = fmt(rata);
+  const hash = (t) => {
+    let h = 2166136261;
+    for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
+    // pengacakan akhir agar ID yang mirip (M01, M05) tetap menghasilkan variasi berbeda
+    h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+    return h >>> 0;
+  };
+  const seed = String(f.mahasiswa.id) + '#' + (variasi || 0);
+  const pilih = (kunci, arr) => arr[hash(seed + '|' + kunci) % arr.length];
+  const kecil = (t) => String(t).replace(/^aspek\s+/i, '').split(' ').map((w) => (w.length > 1 && w === w.toUpperCase()) ? w : w.toLowerCase()).join(' ');
+  const daftar = (arr) => {
+    const n = arr.map((it) => kecil(it.nama));
+    if (n.length > 5) return n.slice(0, 5).join(', ') + ', dan ' + (n.length - 5) + ' aspek lainnya';
+    return n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + (n.length > 2 ? ',' : '') + ' dan ' + n[n.length - 1];
+  };
+  const titik = (t) => { t = String(t).trim(); return /[.!?]$/.test(t) ? t : t + '.'; };
+  const v4 = f.items.filter((it) => nilai[it.id] === 4);
+  const v3 = f.items.filter((it) => nilai[it.id] === 3);
+  const v2 = f.items.filter((it) => nilai[it.id] === 2);
+  const v1 = f.items.filter((it) => nilai[it.id] === 1);
+  const baik = pred === 'Sangat Baik' || pred === 'Baik';
+  const out = [];
+
+  // 1. Pembuka sesuai predikat
+  out.push(pilih('buka', {
+    'Sangat Baik': [
+      `${nama} menunjukkan hasil yang sangat baik dengan nilai rata-rata ${r} (Sangat Baik).`,
+      `Secara keseluruhan, ${nama} tampil sangat baik dan meraih nilai rata-rata ${r} (Sangat Baik).`,
+      `Capaian ${nama} periode ini sangat memuaskan, dengan nilai rata-rata ${r} (Sangat Baik).`,
+      `${nama} meraih predikat Sangat Baik dengan nilai rata-rata ${r}, sebuah capaian yang patut diapresiasi.`
+    ],
+    'Baik': [
+      `${nama} menunjukkan hasil yang baik dengan nilai rata-rata ${r} (Baik).`,
+      `Secara umum, kinerja ${nama} sudah baik dengan nilai rata-rata ${r} (Baik).`,
+      `${nama} memperoleh nilai rata-rata ${r} dan berada pada predikat Baik.`,
+      `Hasil penilaian menempatkan ${nama} pada predikat Baik dengan nilai rata-rata ${r}.`
+    ],
+    'Cukup': [
+      `${nama} memperoleh nilai rata-rata ${r} (Cukup) dan masih memiliki ruang yang cukup besar untuk berkembang.`,
+      `Dengan nilai rata-rata ${r} (Cukup), ${nama} sudah memiliki dasar yang dapat terus dikembangkan.`,
+      `Hasil penilaian ${nama} berada pada predikat Cukup dengan nilai rata-rata ${r}, sehingga masih ada beberapa hal yang perlu dibenahi.`,
+      `${nama} meraih nilai rata-rata ${r} (Cukup), dan peluang untuk meningkat masih terbuka lebar.`
+    ],
+    'Kurang': [
+      `${nama} memperoleh nilai rata-rata ${r} (Kurang) sehingga memerlukan pendampingan dan perbaikan yang sungguh-sungguh.`,
+      `Nilai rata-rata ${nama} adalah ${r} (Kurang), sehingga diperlukan perhatian dan pembinaan yang lebih intensif.`,
+      `Hasil penilaian ${nama} masih berada pada predikat Kurang dengan nilai rata-rata ${r}, dan perlu upaya perbaikan yang serius.`
+    ]
+  }[pred]));
+
+  // 2. Kekuatan
+  if (v4.length) {
+    if (v4.length === f.items.length) {
+      out.push(pilih('semua4', [
+        'Seluruh aspek mendapat nilai sangat baik.',
+        'Tidak satu pun aspek yang berada di bawah kategori sangat baik.',
+        'Semua aspek penilaian berhasil dicapai dengan sangat baik.'
+      ]));
+    } else {
+      const d4 = daftar(v4);
+      out.push(pilih('kuat', [
+        `Kekuatan utama terlihat pada aspek ${d4}.`,
+        `Keunggulan paling menonjol ada pada aspek ${d4}.`,
+        `Aspek ${d4} menjadi nilai lebih yang paling menonjol.`,
+        `Penilai memberikan apresiasi tertinggi pada aspek ${d4}.`
+      ]));
+    }
+    v4.filter((it) => it.saranPositif).slice(0, 3).forEach((it) => out.push(titik(it.saranPositif)));
+    if (!v1.length && !v2.length && v4.length !== f.items.length) {
+      out.push(pilih('lain3', [
+        'Aspek lainnya juga sudah berada pada kategori baik.',
+        'Aspek-aspek lainnya pun sudah tergolong baik.',
+        'Sementara itu, aspek lainnya sudah memenuhi kategori baik.'
+      ]));
+    }
+    out.push(baik
+      ? pilih('jaga', [
+          'Pertahankan capaian ini dan jadikan teladan bagi rekan satu kelompok.',
+          'Sikap seperti ini sangat dihargai warga dan dapat menjadi contoh bagi rekan-rekan KKN.',
+          'Semoga semangat ini terus terbawa dalam kegiatan pengabdian berikutnya.',
+          'Terima kasih atas dedikasinya selama berada di tengah warga.'
+        ])
+      : pilih('jagaC', [
+          'Pertahankan kekuatan tersebut sebagai modal untuk memperbaiki aspek lainnya.',
+          'Kekuatan ini dapat menjadi pijakan untuk membenahi aspek yang masih tertinggal.',
+          'Manfaatkan kekuatan tersebut untuk mendorong perbaikan di aspek lain.'
+        ]));
+  } else if (v3.length) {
+    out.push(v3.length === f.items.length
+      ? pilih('semua3', [
+          'Seluruh aspek sudah berada pada kategori baik.',
+          'Semua aspek penilaian sudah tergolong baik dan cukup merata.',
+          'Capaian pada setiap aspek sudah baik dan relatif seimbang.'
+        ])
+      : pilih('sebagian3', [
+          `Aspek ${daftar(v3)} sudah berada pada kategori baik.`,
+          `Pada aspek ${daftar(v3)}, hasilnya sudah tergolong baik.`,
+          `Aspek ${daftar(v3)} sudah menunjukkan hasil yang baik.`
+        ]));
+    if (!v1.length && !v2.length) {
+      out.push(pilih('dorong', [
+        'Kontribusinya sudah dirasakan warga, dan masih bisa ditingkatkan agar lebih menonjol.',
+        'Dengan sedikit lebih banyak inisiatif, kontribusinya bagi warga bisa lebih maksimal.',
+        'Terima kasih atas kehadiran dan kerja kerasnya selama KKN.'
+      ]));
+    }
+  }
+
+  // 3. Perbaikan
+  if (v1.length) {
+    const umum = v1.filter((it) => !it.saranPerbaikan);
+    if (umum.length) {
+      const d1 = daftar(umum);
+      out.push(pilih('prio', [
+        `Prioritas utama adalah meningkatkan ${d1} secara sungguh-sungguh.`,
+        `Perhatian terbesar perlu diberikan pada ${d1}, yang saat ini masih jauh dari harapan.`,
+        `Aspek ${d1} perlu menjadi fokus perbaikan utama.`,
+        `Pembenahan paling mendesak ada pada ${d1}.`
+      ]));
+    } else {
+      out.push(pilih('prio2', [
+        `Prioritas perbaikan ada pada aspek ${daftar(v1)}.`,
+        `Aspek ${daftar(v1)} perlu menjadi fokus perbaikan utama.`
+      ]));
+    }
+    v1.filter((it) => it.saranPerbaikan).forEach((it) => out.push(titik(it.saranPerbaikan)));
+  }
+  if (v2.length) {
+    const umum = v2.filter((it) => !it.saranPerbaikan);
+    if (umum.length) {
+      const d2 = daftar(umum);
+      out.push(v1.length
+        ? pilih('juga2', [
+            `Aspek ${d2} juga perlu ditingkatkan.`,
+            `Selain itu, ${d2} masih perlu dibenahi.`,
+            `Aspek ${d2} pun masih memerlukan perbaikan.`
+          ])
+        : pilih('tingkat', [
+            `Tingkatkan ${d2}.`,
+            `Masih ada ruang untuk meningkatkan ${d2}.`,
+            `Perhatian lebih perlu diberikan pada ${d2}.`,
+            `Aspek ${d2} masih perlu ditingkatkan.`
+          ]));
+    }
+    v2.filter((it) => it.saranPerbaikan).forEach((it) => out.push(titik(it.saranPerbaikan)));
+  }
+
+  // 4. Penutup
+  if (v1.length || v2.length) {
+    out.push(pilih('tutup', [
+      'Semoga catatan ini menjadi bekal berharga saat terjun ke masyarakat di kemudian hari.',
+      'Catatan ini disampaikan sebagai bahan evaluasi diri agar lebih siap dalam kegiatan pengabdian berikutnya.',
+      'Semoga pengalaman KKN ini menjadi pelajaran untuk terus memperbaiki diri.',
+      'Terima kasih atas pengabdiannya, dan semoga masukan ini bermanfaat untuk ke depannya.'
+    ]));
+  }
+  return out.join(' ');
+}
+
+function exportFinalCsv(d) {
+  const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const head = ['Nama Mahasiswa', 'Jumlah Penilaian', 'Status'].concat(d.aspek.map((a) => a.id + ' ' + a.nama), ['Rata-rata Final', 'Predikat Final', 'Komentar untuk Mahasiswa', 'Disimpan', 'Oleh']);
+  const lines = [head.map(q).join(';')];
+  d.rows.forEach((r) => {
+    const src = r.final || r.otomatis;
+    const vals = d.aspek.map((a) => src[a.id]);
+    const ok = vals.every((v) => v);
+    const rata = r.rataFinal !== null ? r.rataFinal : (ok && vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null);
+    const status = !r.jumlah ? 'Belum ada penilaian' : r.final ? (r.perluUpdate ? 'Tersimpan (perlu diperbarui)' : 'Tersimpan') : 'Belum disimpan (nilai otomatis)';
+    lines.push([r.nama, r.jumlah, status].concat(vals.map((v) => v || ''), [rata === null ? '' : String(Math.round(rata * 100) / 100).replace('.', ','), rata === null ? '' : (r.predikatFinal || predikatDari(rata)), r.komentar, r.tanggal, r.oleh]).map(q).join(';'));
+  });
+  downloadCsv(lines, 'form-final-semua-mahasiswa.csv');
+}
+
 /* ============ PENGATURAN ============ */
 async function viewPengaturan() {
   const [s, logs] = await Promise.all([api('getPengaturan'), api('listLog')]);
@@ -700,6 +1092,13 @@ async function viewPengaturan() {
         <div class="field"><label for="s2">Subjudul</label><input id="s2" name="subjudul" maxlength="120" value="${esc(s.subjudul)}"></div>
         <div class="field"><label for="s3">Periode penilaian</label><input id="s3" name="periode" maxlength="60" value="${esc(s.periode)}" placeholder="Misal Desember 2026"></div>
         <div class="field"><label for="s4">Status penilaian publik</label><select id="s4" name="status_penilaian"><option ${s.status_penilaian !== 'Tutup' ? 'selected' : ''}>Buka</option><option ${s.status_penilaian === 'Tutup' ? 'selected' : ''}>Tutup</option></select></div>
+        <h2 style="margin-top:22px">Pengesahan form final</h2>
+        <div class="field"><label for="s5">Lokasi</label><input id="s5" name="lokasi" maxlength="80" value="${esc(s.lokasi)}" placeholder="Misal Padukuhan Kukap"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">
+          <div class="field"><label for="s6">Jabatan pengesah</label><input id="s6" name="jabatan_pengesah" maxlength="60" value="${esc(s.jabatan_pengesah)}" placeholder="Dukuh"></div>
+          <div class="field"><label for="s7">Nama pengesah</label><input id="s7" name="nama_pengesah" maxlength="80" value="${esc(s.nama_pengesah)}" placeholder="Nama lengkap"></div>
+        </div>
+        <p style="margin:-4px 0 14px;font-size:13px;color:var(--teks-3)">Dipakai di kolom tanda tangan PDF form final, misalnya "Kukap, 15 Desember 2026 · Dukuh Kukap".</p>
         <button class="btn btn-primary">Simpan pengaturan</button>
       </form>
       <form class="panel" id="f-pw">
