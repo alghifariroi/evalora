@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>NILAIKU · Admin Panel</title>
+<title>EVALORA · Admin Panel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -19,6 +19,7 @@ body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--t
 button,input,select,textarea{font-family:inherit;font-size:14px}
 a{color:var(--hijau-tua)}
 .hidden{display:none!important}
+.app-pending [data-app]{visibility:hidden}
 
 /* login */
 .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(160deg,#fff 0%,#E7F4EE 100%)}
@@ -131,14 +132,14 @@ tbody tr:hover td{background:#FAFCFB}
 }
 </style>
 </head>
-<body>
+<body class="app-pending">
 
 <!-- ===================== LOGIN ===================== -->
 <div id="login-view" class="login-wrap hidden">
   <form class="login" id="login-form" autocomplete="on">
     <div class="brand" style="margin-bottom:24px">
       <div class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 13l2.5 2.5 5-5"/></svg></div>
-      <div><div class="brand-name">NILAIKU</div><div class="brand-sub">Admin Panel</div></div>
+      <div><div class="brand-name" data-app="nama_aplikasi">EVALORA</div><div class="brand-sub">Admin Panel</div></div>
     </div>
     <h1 style="margin:0 0 4px;font-size:22px">Masuk Administrator</h1>
     <p style="margin:0 0 20px;color:var(--teks-3)">Gunakan akun yang terdaftar di sheet Users.</p>
@@ -155,7 +156,7 @@ tbody tr:hover td{background:#FAFCFB}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <div class="logo" style="background:#fff"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1C8A57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 13l2.5 2.5 5-5"/></svg></div>
-      <div><div class="brand-name" id="side-app">NILAIKU</div><div class="brand-sub">Admin Panel</div></div>
+      <div><div class="brand-name" data-app="nama_aplikasi">EVALORA</div><div class="brand-sub">Admin Panel</div></div>
     </div>
     <nav class="nav" id="nav">
       <button data-view="dashboard"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>Dashboard</button>
@@ -184,7 +185,7 @@ tbody tr:hover td{background:#FAFCFB}
 <script>
 /* ============ KONFIGURASI ============ */
 // Ganti dengan URL Web App Google Apps Script (berakhiran /exec), sama dengan di index.html
-const API_URL = 'https://script.google.com/macros/s/AKfycbwibqDiNCUA07OqbJcKRNNILqDurmGu4Xxm2Cn-fjKuk56n3NxEbcn_WFtwX39XFfB_/exec';
+const API_URL = 'PASTE_URL_WEB_APP_DI_SINI';
 
 /* ============ UTIL ============ */
 const $ = (id) => document.getElementById(id);
@@ -192,8 +193,8 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 const fmt = (n) => (n === null || n === undefined || n === '') ? '-' : Number(n).toFixed(2).replace('.', ',');
 const PRED_CLASS = { 'Sangat Baik': 'p-sb', 'Baik': 'p-b', 'Cukup': 'p-c', 'Kurang': 'p-k' };
 const predChip = (p) => `<span class="chip ${PRED_CLASS[p] || 'p-x'}">${esc(p || '-')}</span>`;
-let TOKEN = sessionStorage.getItem('nilaiku_token') || '';
-let USER = JSON.parse(sessionStorage.getItem('nilaiku_user') || 'null');
+let TOKEN = sessionStorage.getItem('evalora_token') || '';
+let USER = JSON.parse(sessionStorage.getItem('evalora_user') || 'null');
 let CURRENT = 'dashboard';
 let CHARTS = [];
 const CACHE = {};
@@ -219,6 +220,17 @@ function toast(msg, isErr) {
   t.textContent = msg;
   document.body.appendChild(t);
   setTimeout(() => t.remove(), 3500);
+}
+function applyApp(app) {
+  if (!app) return;
+  CACHE.app = app;
+  try { localStorage.setItem('evalora_app', JSON.stringify(app)); } catch (e) { /* abaikan */ }
+  document.querySelectorAll('[data-app]').forEach((el) => {
+    const k = el.getAttribute('data-app');
+    if (app[k]) el.textContent = app[k];
+  });
+  if (app.nama_aplikasi) document.title = app.nama_aplikasi + ' · Admin Panel';
+  document.body.classList.remove('app-pending');
 }
 function destroyCharts() { CHARTS.forEach((c) => c.destroy()); CHARTS = []; }
 
@@ -261,7 +273,7 @@ function openModal(title, bodyHtml, onSubmit, submitLabel) {
 function showLogin() { $('app-view').classList.add('hidden'); $('login-view').classList.remove('hidden'); $('u').focus(); }
 function logoutLocal() {
   TOKEN = ''; USER = null;
-  sessionStorage.removeItem('nilaiku_token'); sessionStorage.removeItem('nilaiku_user');
+  sessionStorage.removeItem('evalora_token'); sessionStorage.removeItem('evalora_user');
   showLogin();
 }
 $('login-form').addEventListener('submit', async (e) => {
@@ -272,8 +284,8 @@ $('login-form').addEventListener('submit', async (e) => {
   try {
     const res = await call({ action: 'login', username: $('u').value, password: $('p').value });
     TOKEN = res.token; USER = res.user;
-    sessionStorage.setItem('nilaiku_token', TOKEN);
-    sessionStorage.setItem('nilaiku_user', JSON.stringify(USER));
+    sessionStorage.setItem('evalora_token', TOKEN);
+    sessionStorage.setItem('evalora_user', JSON.stringify(USER));
     $('p').value = '';
     startApp();
   } catch (err) {
@@ -321,8 +333,7 @@ function go(view) {
 async function viewDashboard() {
   const d = await api('dashboard');
   if (CURRENT !== 'dashboard') return;
-  CACHE.app = d.pengaturan;
-  $('side-app').textContent = d.pengaturan.nama_aplikasi || 'NILAIKU';
+  applyApp(d.pengaturan);
   const kpi = (ic, bg, v, l) => `<div class="kpi"><div class="ic" style="background:${bg}">${ic}</div><div><div class="v">${v}</div><div class="l">${l}</div></div></div>`;
   $('content').innerHTML = `
     <div class="page-head">
@@ -542,7 +553,7 @@ async function viewPenilaian() {
 async function viewRekap(bulan) {
   bulan = bulan || 'semua';
   const [d, app] = await Promise.all([api('rekap', { bulan }), CACHE.app ? Promise.resolve(CACHE.app) : api('getPengaturan')]);
-  CACHE.app = app;
+  applyApp(app);
   CACHE.rekap = d;
   if (CURRENT !== 'rekap') return;
   const aspekAktif = d.aspek.filter((a) => a.aktif || a.rata !== null);
@@ -616,7 +627,7 @@ function exportCsv(d, aspek, bulan) {
 async function viewPengaturan() {
   const [s, logs] = await Promise.all([api('getPengaturan'), api('listLog')]);
   if (CURRENT !== 'pengaturan') return;
-  CACHE.app = s;
+  applyApp(s);
   $('content').innerHTML = `
     <div class="page-head"><div><h1>Pengaturan</h1><p>Identitas aplikasi, periode, status penilaian dan keamanan akun.</p></div></div>
     <div class="row2">
@@ -645,8 +656,7 @@ async function viewPengaturan() {
     e.preventDefault();
     const fd = new FormData(e.target);
     try {
-      CACHE.app = await api('savePengaturan', Object.fromEntries(fd.entries()));
-      $('side-app').textContent = CACHE.app.nama_aplikasi;
+      applyApp(await api('savePengaturan', Object.fromEntries(fd.entries())));
       toast('Pengaturan disimpan.');
     } catch (err) { toast(err.message, true); }
   };
@@ -659,6 +669,15 @@ async function viewPengaturan() {
 }
 
 /* ============ MULAI ============ */
+// Nama aplikasi: pakai simpanan terakhir dulu, lalu ambil yang terbaru dari server (tanpa perlu login)
+try { applyApp(JSON.parse(localStorage.getItem('evalora_app') || 'null')); } catch (e) { /* abaikan */ }
+if (API_URL.indexOf('PASTE_') !== 0) {
+  fetch(API_URL + '?action=publicData').then((r) => r.json())
+    .then((j) => { if (j.ok) applyApp(j.data.app); else document.body.classList.remove('app-pending'); })
+    .catch(() => document.body.classList.remove('app-pending'));
+} else {
+  document.body.classList.remove('app-pending');
+}
 if (TOKEN) {
   api('me').then((u) => { USER = u; startApp(); }).catch(() => showLogin());
 } else {

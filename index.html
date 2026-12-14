@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NILAIKU · Sistem Informasi Penilaian</title>
+<title>EVALORA · Evaluation &amp; Rating Application</title>
 <meta name="description" content="Berikan penilaian secara anonim, tanpa login.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,6 +18,7 @@ body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--t
 a{color:var(--hijau-tua)}
 button,input,textarea{font-family:inherit}
 .hidden{display:none!important}
+.app-pending [data-app]{visibility:hidden}
 .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
 
 /* header & hero */
@@ -119,7 +120,7 @@ footer{text-align:center;font-size:13px;color:var(--teks-3);padding:24px 20px 32
 }
 </style>
 </head>
-<body>
+<body class="app-pending">
 
 <!-- ===================== BERANDA ===================== -->
 <div id="view-home">
@@ -130,7 +131,7 @@ footer{text-align:center;font-size:13px;color:var(--teks-3);padding:24px 20px 32
       <div class="topbar">
         <div class="brand">
           <div class="logo"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 13l2.5 2.5 5-5"/></svg></div>
-          <div><div class="brand-name" data-app="nama_aplikasi">NILAIKU</div><div class="brand-sub" data-app="subjudul">Sistem Informasi Penilaian</div></div>
+          <div><div class="brand-name" data-app="nama_aplikasi">EVALORA</div><div class="brand-sub" data-app="subjudul">Evaluation &amp; Rating Application</div></div>
         </div>
         <span class="pill">Penilaian Anonim</span>
       </div>
@@ -184,7 +185,7 @@ footer{text-align:center;font-size:13px;color:var(--teks-3);padding:24px 20px 32
       <div style="display:flex;align-items:center;gap:12px">
         <button class="back" id="btn-back" aria-label="Kembali ke daftar mahasiswa"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></button>
         <div class="logo" style="width:44px;height:44px;border-radius:12px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 13l2.5 2.5 5-5"/></svg></div>
-        <div><div class="brand-name" style="font-size:20px" data-app="nama_aplikasi">NILAIKU</div><div class="brand-sub" style="font-size:13px" data-app="subjudul">Sistem Informasi Penilaian</div></div>
+        <div><div class="brand-name" style="font-size:20px" data-app="nama_aplikasi">EVALORA</div><div class="brand-sub" style="font-size:13px" data-app="subjudul">Evaluation &amp; Rating Application</div></div>
       </div>
       <div class="target">
         <span class="avatar" style="background:#fff"><svg width="22" height="22" viewBox="0 0 24 24" fill="#1C8A57" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg></span>
@@ -247,12 +248,12 @@ footer{text-align:center;font-size:13px;color:var(--teks-3);padding:24px 20px 32
   </div>
 </div>
 
-<footer>© <span id="tahun"></span> <span data-app="nama_aplikasi">NILAIKU</span> · <span data-app="subjudul">Sistem Informasi Penilaian</span></footer>
+<footer>© <span id="tahun"></span> <span data-app="nama_aplikasi">EVALORA</span> · <span data-app="subjudul">Evaluation &amp; Rating Application</span></footer>
 
 <script>
 /* ============ KONFIGURASI ============ */
 // Ganti dengan URL Web App Google Apps Script (berakhiran /exec)
-const API_URL = 'https://script.google.com/macros/s/AKfycbwibqDiNCUA07OqbJcKRNNILqDurmGu4Xxm2Cn-fjKuk56n3NxEbcn_WFtwX39XFfB_/exec';
+const API_URL = 'PASTE_URL_WEB_APP_DI_SINI';
 
 /* ============ STATE ============ */
 const WORDS = ['Kurang', 'Cukup', 'Baik', 'Sangat Baik'];
@@ -297,6 +298,7 @@ function applyApp() {
   });
   if (S.app.nama_aplikasi) document.title = S.app.nama_aplikasi + ' · ' + (S.app.subjudul || 'Penilaian');
   $('closed').classList.toggle('hidden', String(S.app.status_penilaian).toLowerCase() !== 'tutup');
+  document.body.classList.remove('app-pending');
 }
 
 function renderList() {
@@ -454,15 +456,19 @@ $('tahun').textContent = new Date().getFullYear();
 /* ============ MULAI ============ */
 (async function init() {
   if (location.hash) history.replaceState({}, '', location.pathname + location.search);
+  // tampilkan nama aplikasi terakhir yang tersimpan agar tidak berkedip ke nama bawaan
+  try { const c = JSON.parse(localStorage.getItem('evalora_app') || 'null'); if (c) { S.app = c; applyApp(); } } catch (e) { /* abaikan */ }
   try {
     if (API_URL.indexOf('PASTE_') === 0) throw new Error('API_URL belum diisi. Tempel URL Web App Apps Script di index.html.');
     const d = await apiGet('publicData');
     S.app = d.app || {};
+    try { localStorage.setItem('evalora_app', JSON.stringify(S.app)); } catch (e) { /* abaikan */ }
     S.mahasiswa = d.mahasiswa || [];
     S.aspek = d.aspek || [];
     applyApp();
     renderList();
   } catch (e) {
+    document.body.classList.remove('app-pending');
     $('list').innerHTML = '';
     $('load-err').textContent = 'Data tidak dapat dimuat. ' + e.message;
     $('load-err').classList.remove('hidden');
