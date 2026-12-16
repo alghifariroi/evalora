@@ -246,7 +246,7 @@ tbody tr:hover td{background:#FAFCFB}
 <script>
 /* ============ KONFIGURASI ============ */
 // Ganti dengan URL Web App Google Apps Script (berakhiran /exec), sama dengan di index.html
-const API_URL = 'https://script.google.com/macros/s/AKfycbwibqDiNCUA07OqbJcKRNNILqDurmGu4Xxm2Cn-fjKuk56n3NxEbcn_WFtwX39XFfB_/exec';
+const API_URL = 'PASTE_URL_WEB_APP_DI_SINI';
 
 /* ============ UTIL ============ */
 const $ = (id) => document.getElementById(id);
@@ -854,11 +854,18 @@ async function viewFinalForm(id) {
       <div class="print-text" id="pr-komentar"></div>
       <p class="no-print" style="margin:8px 0 0;font-size:13px;color:var(--teks-3)">Disusun otomatis dari nilai final: aspek bernilai 4 menjadi pujian, bernilai 1–2 menjadi saran perbaikan. Kalimatnya bisa diatur per aspek di menu Aspek Penilaian, dan teks ini bebas Anda edit sebelum disimpan.</p>
     </div>
-    <div class="row2">
-      <div class="panel no-print"><h2>Catatan final <span class="no-print" style="font-weight:500;color:var(--teks-3);font-size:13px">(internal, tidak ikut dicetak)</span></h2><textarea id="ff-catatan" class="has-print" maxlength="1000" placeholder="Ringkasan atau catatan pengesahan (opsional)" style="width:100%;min-height:110px;padding:10px 12px;border:1px solid var(--garis-2);border-radius:10px">${esc(ts ? ts.catatan : '')}</textarea><div class="print-text" id="pr-catatan"></div></div>
-      <div class="panel${f.komentar.length ? '' : ' no-print'}"><h2>Komentar para penilai (${f.komentar.length})</h2>
-        ${f.komentar.length ? f.komentar.map((k) => `<div class="feed-item"><div class="feed-kom" style="margin:0">“${esc(k.teks)}”</div><div class="feed-time">${esc(k.tanggal)}</div></div>`).join('') : '<div class="empty" style="padding:12px">Tidak ada komentar.</div>'}
+    <div class="panel no-print" style="margin-bottom:16px">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
+        <h2 style="margin:0">Catatan final · ringkasan masukan penilai <span style="font-weight:500;color:var(--teks-3);font-size:13px">khusus admin, tidak ikut dicetak</span></h2>
+        <div class="toolbar no-print"><span id="cat-status" style="font-size:13px;color:var(--teks-3)"></span><button class="btn btn-sm" id="btn-cat">Susun ulang dari komentar penilai</button></div>
       </div>
+      <textarea id="ff-catatan" class="kom-box has-print" maxlength="1000" style="min-height:110px"></textarea>
+      <div class="print-text" id="pr-catatan"></div>
+      <p class="no-print" style="margin:8px 0 0;font-size:13px;color:var(--teks-3)">Disusun otomatis dengan mengenali topik di komentar penilai (misalnya "telat" → ketepatan waktu, "kerja bakti" → keaktifan di kegiatan warga), lalu ditulis ulang dengan bahasa yang santun. Komentar asli tidak dikutip. Periksa dan sunting bila perlu sebelum disimpan.</p>
+    </div>
+    <div class="panel no-print" style="margin-bottom:16px"><h2>Komentar asli para penilai (${f.komentar.length}) <span style="font-weight:500;color:var(--teks-3);font-size:13px">hanya tampil di layar, tidak ikut dicetak</span></h2>
+      ${f.komentar.length ? f.komentar.map((k) => `<div class="feed-item"><div class="feed-kom" style="margin:0">“${esc(k.teks)}”</div><div class="feed-time">${esc(k.tanggal)}</div></div>`).join('') : '<div class="empty" style="padding:12px">Tidak ada komentar.</div>'}
+    </div>
     </div>
     <div class="ttd"><div style="text-align:center;min-width:260px">${esc((app.lokasi ? app.lokasi.replace(/^Padukuhan\s+/i, '') + ', ' : '') + f.dicetak)}<br>${esc(app.jabatan_pengesah || 'Disahkan oleh')}${app.lokasi ? ' ' + esc(app.lokasi.replace(/^Padukuhan\s+/i, '')) : ''},<br><br><br><br><strong style="text-decoration:underline">${esc(app.nama_pengesah || (ts ? ts.oleh : (USER ? USER.nama : '')))}</strong></div></div></div>`;
   const refresh = () => {
@@ -890,8 +897,21 @@ async function viewFinalForm(id) {
   if (FINAL.komentarManual) setKomentar(ts.komentar, true);
   refresh();
   $('ff-komentar').oninput = () => { FINAL.komentarManual = true; $('pr-komentar').textContent = $('ff-komentar').value; $('kom-status').textContent = 'Sudah diedit manual'; };
-  $('ff-catatan').oninput = () => { $('pr-catatan').textContent = $('ff-catatan').value; };
-  $('pr-catatan').textContent = $('ff-catatan').value;
+  const setCatatan = (teks, manual) => {
+    $('ff-catatan').value = teks;
+    $('pr-catatan').textContent = teks;
+    FINAL.catatanManual = manual;
+    $('cat-status').textContent = manual ? 'Sudah diedit / tersimpan' : 'Otomatis dari ' + f.komentar.length + ' komentar';
+  };
+  FINAL.variasiCat = 0;
+  if (ts && ts.catatan) setCatatan(ts.catatan, true);
+  else setCatatan(buatRingkasanPenilai(f, 0), false);
+  $('ff-catatan').oninput = () => { FINAL.catatanManual = true; $('pr-catatan').textContent = $('ff-catatan').value; $('cat-status').textContent = 'Sudah diedit manual'; };
+  $('btn-cat').onclick = () => {
+    if (FINAL.catatanManual && !confirm('Catatan yang sudah diedit akan diganti dengan ringkasan otomatis. Lanjutkan?')) return;
+    FINAL.variasiCat++;
+    setCatatan(buatRingkasanPenilai(f, FINAL.variasiCat), false);
+  };
   $('btn-kom').onclick = () => {
     if (FINAL.komentarManual && !confirm('Komentar yang sudah diedit akan diganti dengan versi otomatis. Lanjutkan?')) return;
     FINAL.variasi++;
@@ -921,6 +941,140 @@ async function viewFinalForm(id) {
     if (!confirm('Hapus form final ' + f.mahasiswa.nama + '? Data penilaian asli tidak ikut terhapus.')) return;
     try { await api('resetFinal', { id: f.mahasiswa.id }); toast('Form final dihapus.'); openFinal(f.mahasiswa.id); } catch (err) { toast(err.message, true); }
   };
+}
+
+/* Ringkasan komentar penilai: mengenali topik lewat kata kunci, lalu menulis ulang dengan kalimat
+ * baku yang santun. Komentar asli tidak pernah dikutip, sehingga kata kasar tidak ikut terbawa. */
+const TOPIK_KOMENTAR = [
+  { label: 'ketepatan waktu', saran: 'ketepatan waktu dan kehadiran dalam kegiatan dapat lebih diperhatikan',
+    pos: ['disiplin', 'tepat waktu', 'on time', 'datang awal', 'datang lebih awal', 'selalu hadir', 'rajin hadir', 'tertib'],
+    neg: ['terlambat', 'telat', 'molor', 'ngaret', 'bolos', 'absen', 'tidak hadir', 'jarang hadir', 'sering izin', 'pulang duluan', 'kesiangan'] },
+  { label: 'keaktifan dalam kegiatan warga', saran: 'keterlibatan dalam kegiatan warga dapat lebih ditingkatkan',
+    pos: ['aktif', 'rajin', 'kerja bakti', 'ronda', 'gotong royong', 'ikut kegiatan', 'mengikuti kegiatan', 'pengajian', 'posyandu', 'antusias', 'semangat', 'giat'],
+    neg: ['pasif', 'malas', 'jarang ikut', 'tidak ikut', 'tidak pernah ikut', 'di posko saja', 'di posko terus', 'main hp', 'main hape', 'rebahan'] },
+  { label: 'sopan santun', saran: 'sikap santun dan keramahan kepada warga dapat lebih dijaga',
+    pos: ['sopan', 'santun', 'ramah', 'murah senyum', 'menghormati', 'unggah-ungguh', 'unggah ungguh', 'tata krama', 'baik hati', 'menyapa'],
+    neg: ['tidak sopan', 'kurang ajar', 'cuek', 'sombong', 'judes', 'ketus', 'tidak menyapa', 'acuh', 'kasar'] },
+  { label: 'komunikasi dengan warga', saran: 'komunikasi dengan warga dapat dibuat lebih luwes dan terbuka',
+    pos: ['komunikatif', 'mudah diajak bicara', 'enak diajak ngobrol', 'supel', 'akrab', 'dekat dengan warga', 'luwes', 'pandai bergaul'],
+    neg: ['susah dihubungi', 'sulit dihubungi', 'tertutup', 'pendiam sekali', 'tidak komunikatif', 'jarang berbaur', 'tidak berbaur'] },
+  { label: 'koordinasi dengan perangkat', saran: 'koordinasi dan izin kepada perangkat maupun warga dapat lebih diperhatikan',
+    pos: ['koordinasi', 'berkoordinasi', 'izin dulu', 'minta izin', 'lapor', 'melapor', 'pamit'],
+    neg: ['tanpa izin', 'tidak izin', 'tidak pamit', 'tidak lapor', 'tidak koordinasi', 'kurang koordinasi'] },
+  { label: 'program kerja yang bermanfaat', saran: 'program kerja dapat lebih disesuaikan dengan kebutuhan warga',
+    pos: ['bermanfaat', 'berguna', 'membantu warga', 'program bagus', 'pelatihan', 'sosialisasi', 'penyuluhan', 'bank sampah', 'umkm', 'bimbel', 'mengajar'],
+    neg: ['tidak bermanfaat', 'kurang bermanfaat', 'tidak jelas', 'asal-asalan', 'asal jadi', 'tidak tepat sasaran', 'tidak sesuai kebutuhan'] },
+  { label: 'kekompakan tim', saran: 'kekompakan dan kerja sama dalam kelompok dapat lebih ditingkatkan',
+    pos: ['kompak', 'kerja sama', 'kerjasama', 'saling membantu', 'solid', 'membantu teman', 'guyub'],
+    neg: ['individualis', 'tidak kompak', 'egois', 'bertengkar', 'ribut sendiri', 'jalan sendiri'] },
+  { label: 'inisiatif', saran: 'inisiatif untuk membantu tanpa menunggu diminta dapat lebih ditumbuhkan',
+    pos: ['inisiatif', 'sigap', 'cekatan', 'tanggap', 'kreatif', 'banyak ide', 'gesit', 'cepat tanggap', 'peka'],
+    neg: ['menunggu perintah', 'nunggu disuruh', 'harus disuruh', 'lamban', 'lambat'] },
+  { label: 'tanggung jawab', saran: 'rasa tanggung jawab dalam menuntaskan tugas dapat lebih ditingkatkan',
+    pos: ['tanggung jawab', 'bertanggung jawab', 'amanah', 'tuntas', 'bisa diandalkan', 'dapat diandalkan', 'dapat dipercaya', 'jujur'],
+    neg: ['lalai', 'tidak tuntas', 'setengah-setengah', 'lepas tangan', 'ingkar', 'tidak amanah'] },
+  { label: 'ketertiban di lingkungan posko', saran: 'ketertiban dan ketenangan di lingkungan posko dapat lebih dijaga',
+    pos: ['bersih', 'rapi', 'menjaga kebersihan'],
+    neg: ['berisik', 'ramai malam', 'sampai larut', 'pulang malam', 'kotor', 'berantakan', 'gaduh', 'begadang'] }
+];
+const KATA_UMUM_POS = ['bagus', 'baik', 'mantap', 'terima kasih', 'matur nuwun', 'senang', 'puas', 'hebat', 'luar biasa', 'top', 'keren', 'oke', 'ok', 'sukses', 'berkah'];
+const PENYANGKAL = ['kurang', 'tidak', 'tak', 'belum', 'jarang', 'kurang begitu', 'tidak terlalu', 'nggak', 'gak', 'ga', 'ndak', 'bukan'];
+
+function analisisKomentar(teks) {
+  const t = ' ' + String(teks).toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, ' ').replace(/\s+/g, ' ') + ' ';
+  const esc = (k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // cocok sebagai kata utuh, boleh diikuti akhiran umum (-nya, -lah, -kan, -an, -i)
+  const ada = (k) => new RegExp('\\s' + esc(k) + '(?:nya|lah|kah|kan|an|i)?\\s', 'u').test(t);
+  const disangkal = (k) => PENYANGKAL.some((n) => new RegExp('\\s' + esc(n) + '\\s(?:\\p{L}+\\s)?' + esc(k) + '(?:nya|lah|kah|kan|an|i)?\\s', 'u').test(t));
+  const hasil = [];
+  TOPIK_KOMENTAR.forEach((tp, i) => {
+    let pos = false, neg = false;
+    tp.neg.forEach((k) => { if (ada(k)) neg = true; });
+    tp.pos.forEach((k) => { if (ada(k)) { if (disangkal(k)) neg = true; else pos = true; } });
+    if (neg && pos) pos = false; // dalam satu komentar, kritik diutamakan agar tidak terlewat
+    if (pos || neg) hasil.push({ i, arah: neg ? -1 : 1 });
+  });
+  const umumPos = !hasil.length && KATA_UMUM_POS.some((k) => ada(k) && !disangkal(k));
+  return { topik: hasil, umumPos };
+}
+
+function buatRingkasanPenilai(f, variasi) {
+  const kom = f.komentar.map((k) => k.teks).filter((t) => String(t).trim());
+  if (!kom.length) return 'Tidak ada komentar tertulis dari para penilai.';
+  const hash = (t) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return h >>> 0; };
+  const seed = String(f.mahasiswa.id) + '@' + (variasi || 0);
+  const pilih = (kunci, arr) => arr[hash(seed + '|' + kunci) % arr.length];
+  const pos = {}, neg = {};
+  let umum = 0, lain = 0;
+  kom.forEach((t) => {
+    const a = analisisKomentar(t);
+    a.topik.forEach((x) => { (x.arah > 0 ? pos : neg)[x.i] = ((x.arah > 0 ? pos : neg)[x.i] || 0) + 1; });
+    if (!a.topik.length) { if (a.umumPos) umum++; else lain++; }
+  });
+  const angka = (n) => ['nol', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh'][n] || String(n);
+  const siapa = (n) => n === 1 ? pilih('s1' + n, ['salah seorang penilai', 'seorang penilai']) : angka(n) + ' penilai';
+  const kapital = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  const gabung = (arr) => arr.length < 2 ? arr.join('') : arr.slice(0, -1).join(', ') + (arr.length > 2 ? ',' : '') + ' dan ' + arr[arr.length - 1];
+  const urut = (o) => Object.keys(o).map(Number).sort((a, b) => o[b] - o[a]);
+  const out = [];
+  out.push(pilih('buka', [
+    `Dari ${kom.length} komentar yang masuk, berikut ringkasan tanggapan para penilai.`,
+    `Berdasarkan ${kom.length} komentar tertulis dari para penilai, berikut ringkasan tanggapan yang disampaikan.`,
+    `Para penilai memberikan ${kom.length} komentar tertulis yang dapat dirangkum sebagai berikut.`
+  ]));
+  // topik campuran (ada pujian dan masukan sekaligus)
+  const campur = urut(pos).filter((i) => neg[i]);
+  const posSaja = urut(pos).filter((i) => !neg[i]);
+  const negSaja = urut(neg).filter((i) => !pos[i]);
+  if (posSaja.length) {
+    const lbl = posSaja.slice(0, 4).map((i) => TOPIK_KOMENTAR[i].label);
+    const n = Math.max(...posSaja.map((i) => pos[i]));
+    out.push(pilih('pos', [
+      `Penilai mengapresiasi ${gabung(lbl)}.`,
+      `Hal yang paling banyak mendapat apresiasi adalah ${gabung(lbl)}.`,
+      `Tanggapan positif terutama disampaikan mengenai ${gabung(lbl)}.`
+    ]) + (n > 1 ? pilih('posn', [` Apresiasi ini disampaikan oleh hingga ${angka(n)} penilai.`, ` Sebanyak ${angka(n)} penilai menyampaikan hal serupa.`]) : ''));
+  }
+  if (umum) {
+    out.push(pilih('umum', [
+      `${umum === 1 ? 'Seorang penilai' : kapital(angka(umum)) + ' penilai'}${posSaja.length ? ' juga' : ''} menyampaikan kesan baik dan doa secara umum.`,
+      `Selain itu, ${umum === 1 ? 'ada penilai' : angka(umum) + ' penilai'} yang menyampaikan kesan positif secara umum.`
+    ]));
+  }
+  campur.forEach((i) => {
+    out.push(pilih('campur' + i, [
+      `Mengenai ${TOPIK_KOMENTAR[i].label}, pendapat penilai beragam: sebagian memberi apresiasi, sementara sebagian lain berharap ${TOPIK_KOMENTAR[i].saran}.`,
+      `Untuk ${TOPIK_KOMENTAR[i].label}, penilai memberikan tanggapan yang beragam, dan ada harapan agar ${TOPIK_KOMENTAR[i].saran}.`
+    ]));
+  });
+  negSaja.forEach((i, k) => {
+    const n = neg[i];
+    out.push(pilih('neg' + i, [
+      `Sebagai masukan, ${siapa(n)} berharap ${TOPIK_KOMENTAR[i].saran}.`,
+      `${kapital(siapa(n))} menyampaikan harapan agar ${TOPIK_KOMENTAR[i].saran}.`,
+      `Ada masukan dari ${siapa(n)} agar ${TOPIK_KOMENTAR[i].saran}.`
+    ]));
+  });
+  const adaIsi = posSaja.length || negSaja.length || campur.length || umum;
+  if (lain) {
+    out.push(!adaIsi
+      ? 'Komentar yang masuk bersifat umum dan tidak memuat catatan khusus mengenai sikap maupun kinerja.'
+      : (lain === 1 ? 'Satu komentar lain bersifat umum dan tidak memuat catatan khusus.' : `${kapital(angka(lain))} komentar lain bersifat umum dan tidak memuat catatan khusus.`));
+  }
+  if (negSaja.length || campur.length) {
+    out.push(pilih('tutupN', [
+      'Seluruh masukan ini disampaikan dengan maksud baik sebagai bahan refleksi dan pengembangan diri.',
+      'Masukan tersebut kiranya dapat diterima sebagai bekal untuk terus berkembang.',
+      'Semoga masukan ini bermanfaat untuk pengembangan diri ke depan.'
+    ]));
+  } else if (posSaja.length || umum) {
+    out.push(pilih('tutupP', [
+      'Secara keseluruhan, kehadiran mahasiswa ini disambut baik oleh para penilai.',
+      'Tanggapan para penilai secara umum sangat positif.',
+      'Kesan yang ditinggalkan di mata para penilai secara umum baik.'
+    ]));
+  }
+  return out.join(' ');
 }
 
 /** Susun komentar dari nilai final: 4 = kekuatan, 3 = baik, 2 = perlu ditingkatkan, 1 = prioritas perbaikan.
@@ -1095,7 +1249,7 @@ function buatKomentar(f, nilai, variasi) {
 
 function exportFinalCsv(d) {
   const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-  const head = ['Nama Mahasiswa', 'Jumlah Penilaian', 'Status'].concat(d.aspek.map((a) => a.id + ' ' + a.nama), ['Rata-rata Final', 'Predikat Final', 'Komentar untuk Mahasiswa', 'Disimpan', 'Oleh']);
+  const head = ['Nama Mahasiswa', 'Jumlah Penilaian', 'Status'].concat(d.aspek.map((a) => a.id + ' ' + a.nama), ['Rata-rata Final', 'Predikat Final', 'Komentar untuk Mahasiswa', 'Ringkasan Masukan Penilai', 'Disimpan', 'Oleh']);
   const lines = [head.map(q).join(';')];
   d.rows.forEach((r) => {
     const src = r.final || r.otomatis;
@@ -1103,7 +1257,7 @@ function exportFinalCsv(d) {
     const ok = vals.every((v) => v);
     const rata = r.rataFinal !== null ? r.rataFinal : (ok && vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null);
     const status = !r.jumlah ? 'Belum ada penilaian' : r.final ? (r.perluUpdate ? 'Tersimpan (perlu diperbarui)' : 'Tersimpan') : 'Belum disimpan (nilai otomatis)';
-    lines.push([r.nama, r.jumlah, status].concat(vals.map((v) => v || ''), [rata === null ? '' : String(Math.round(rata * 100) / 100).replace('.', ','), rata === null ? '' : (r.predikatFinal || predikatDari(rata)), r.komentar, r.tanggal, r.oleh]).map(q).join(';'));
+    lines.push([r.nama, r.jumlah, status].concat(vals.map((v) => v || ''), [rata === null ? '' : String(Math.round(rata * 100) / 100).replace('.', ','), rata === null ? '' : (r.predikatFinal || predikatDari(rata)), r.komentar, r.catatan, r.tanggal, r.oleh]).map(q).join(';'));
   });
   downloadCsv(lines, 'form-final-semua-mahasiswa.csv');
 }
